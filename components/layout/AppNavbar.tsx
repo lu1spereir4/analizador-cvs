@@ -41,7 +41,7 @@ export default function AppNavbar() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 glass-surface shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Brand Identity */}
         <div className="flex items-center gap-3.5">
           <Link href="/jobs" className="flex items-center gap-2.5 group">
@@ -57,7 +57,7 @@ export default function AppNavbar() {
                   AI
                 </span>
               </div>
-              <span className="text-[10px] font-medium text-slate-400 block -mt-0.5">
+              <span className="text-[10px] font-medium text-slate-400 hidden sm:block -mt-0.5">
                 Evaluación Ejecutiva 360°
               </span>
             </div>
@@ -75,6 +75,7 @@ export default function AppNavbar() {
         <nav className="flex items-center gap-2 sm:gap-3">
           <Link
             href="/jobs"
+            aria-label="Procesos"
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition ${
               isJobsList
                 ? 'bg-slate-900/5 text-slate-900'
@@ -82,11 +83,12 @@ export default function AppNavbar() {
             }`}
           >
             <Briefcase className="w-4 h-4 text-slate-500" />
-            <span>Procesos</span>
+            <span className="hidden sm:inline">Procesos</span>
           </Link>
 
           <Link
             href="/jobs/new"
+            aria-label="Nuevo proceso"
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shadow-sm ${
               isNewJob
                 ? 'bg-indigo-700 text-white ring-2 ring-indigo-200'
@@ -94,7 +96,7 @@ export default function AppNavbar() {
             }`}
           >
             <Plus className="w-4 h-4" strokeWidth={2.5} />
-            <span>Nuevo Proceso</span>
+            <span className="whitespace-nowrap">Nuevo<span className="hidden sm:inline"> Proceso</span></span>
           </Link>
 
           <div className="h-5 w-px bg-slate-200 mx-0.5 hidden sm:block" />

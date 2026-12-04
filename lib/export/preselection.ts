@@ -5,7 +5,6 @@ import {
   SALARY_COMPATIBILITY_LABELS,
   type ApplicantView,
   type PreselectionSettings,
-  type Salary,
 } from '../preselection/types';
 
 const PALETTE = {
@@ -34,9 +33,8 @@ const COLUMNS = [
   ['Referencia gerenta', 22],
   ['Tipo de perfil', 22],
   ['Renta declarada', 24],
-  ['Renta desde', 17],
-  ['Renta hasta', 17],
-  ['Moneda, período y base', 34],
+  ['Renta líquida desde (CLP/mes)', 23],
+  ['Renta líquida hasta (CLP/mes)', 23],
   ['Compatibilidad de renta', 23],
   ['CV vinculado', 27],
 ] as const;
@@ -53,12 +51,6 @@ function writeBanner(sheet: ExcelJS.Worksheet, row: number, lastColumn: number, 
   cell.font = { name: 'Calibri', size: main ? 16 : 11, bold: main, color: { argb: main ? PALETTE.white : PALETTE.title } };
   cell.alignment = { vertical: 'middle', indent: 1, wrapText: true };
   sheet.getRow(row).height = main ? 34 : 25;
-}
-
-function salaryContextLabel(salary: Omit<Salary, 'raw'>): string {
-  const period = salary.period === 'monthly' ? 'mensual' : salary.period === 'annual' ? 'anual' : 'período por confirmar';
-  const basis = salary.basis === 'net' ? 'líquida' : salary.basis === 'gross' ? 'bruta' : 'base por confirmar';
-  return `${salary.currency || 'Moneda por confirmar'} · ${period} · ${basis}`;
 }
 
 function evidenceSourceLink(value: string | null): string | null {
@@ -79,7 +71,7 @@ export function preselectionWorkbookFilename(jobTitle: string, selectedCount: nu
 
 export async function buildPreselectionWorkbook(
   jobTitle: string,
-  shortlist: ApplicantView[],
+  shortlist: readonly ApplicantView[],
   settings: PreselectionSettings,
 ): Promise<Buffer> {
   const book = new ExcelJS.Workbook();
@@ -90,8 +82,8 @@ export async function buildPreselectionWorkbook(
   writeBanner(ranking, 1, COLUMNS.length, `MASISA  /  ${jobTitle.toUpperCase()}`, true);
   writeBanner(ranking, 2, COLUMNS.length, `Preselección · ${shortlist.length} postulaciones seleccionadas`);
   writeBanner(ranking, 3, COLUMNS.length, settings.budget
-    ? `Banda de la vacante · ${moneyFormat.format(settings.budget.minimum)}–${moneyFormat.format(settings.budget.maximum)} · ${salaryContextLabel(settings.budget)}`
-    : 'Banda de la vacante · Por definir');
+    ? `Renta máxima de la vacante · $${moneyFormat.format(settings.budget.maximum)} CLP líquidos mensuales`
+    : 'Renta máxima de la vacante · Por definir');
 
   ranking.addTable({
     name: 'RankingMasisa',
@@ -126,7 +118,6 @@ export async function buildPreselectionWorkbook(
         person.salary.raw || 'Sin informar',
         person.effectiveSalary.minimum,
         person.effectiveSalary.maximum,
-        salaryContextLabel(person.effectiveSalary),
         SALARY_COMPATIBILITY_LABELS[person.compatibility],
         person.documentName || 'Por cargar',
       ];
@@ -171,8 +162,8 @@ export async function buildPreselectionWorkbook(
     ['Ajuste / 10', 'Proporción ponderada de requisitos con señales en el reporte. Los requisitos obligatorios tienen peso doble.'],
     ['Tipo de perfil', 'Énfasis técnico, de gestión, gerencial, mixto o de evidencia insuficiente según el cargo actual y el titular.'],
     ['Renta declarada', 'Respuesta original del postulante en las preguntas de preselección.'],
-    ['Renta desde y hasta', 'Montos numéricos acompañados de su moneda, período y base líquida o bruta. Los campos ambiguos quedan por confirmar.'],
-    ['Compatibilidad de renta', 'Compara moneda y base equivalentes. Para comparar períodos distintos, lleva el monto mensual a valor anual.'],
+    ['Renta líquida mensual (CLP)', 'Las columnas desde y hasta muestran los extremos de la pretensión. Un monto único aparece en las dos columnas.'],
+    ['Renta máxima', 'La selección incluye postulaciones con renta líquida mensual en CLP conocida hasta el máximo de la vacante. Para un rango, se usa su extremo superior.'],
     ['Fuentes', 'La fila original remite al reporte descargado de LinkedIn Recruiter. La columna Fuente adicional identifica la evidencia revisada y su fecha.'],
     ['Uso del ranking', 'Revisa las verificaciones pendientes al abrir el CV. La preselección orienta el orden de revisión y queda sujeta a confirmación humana.'],
   ]);

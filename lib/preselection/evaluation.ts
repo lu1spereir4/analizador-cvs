@@ -3,6 +3,7 @@ import type {
   Applicant, ApplicantView, EvidenceFinding, PreselectionData, PreselectionSettings,
   ProfileOrientation, Salary, SalaryBand, SalaryCompatibility, SalaryContext,
 } from './types';
+import { DEFAULT_SALARY_CONTEXT, MAX_SHORTLIST } from './types';
 
 const stopWords = new Set([
   'al', 'como', 'con', 'cual', 'de', 'del', 'desde', 'el', 'en', 'entre', 'es', 'este',
@@ -19,7 +20,7 @@ function evidenceTokens(text: string): Set<string> {
   return new Set(normalized(text).split(' ').filter((word) => word.length > 1 && !stopWords.has(word)));
 }
 
-export function resolveSalary(salary: Salary, defaults: SalaryContext): Salary {
+export function resolveSalary(salary: Salary, defaults: SalaryContext = DEFAULT_SALARY_CONTEXT): Salary {
   return {
     ...salary,
     currency: salary.currency ?? defaults.currency,
@@ -28,20 +29,39 @@ export function resolveSalary(salary: Salary, defaults: SalaryContext): Salary {
   };
 }
 
+function isMonthlyNetCLP({ currency, period, basis }: SalaryContext): boolean {
+  return currency === DEFAULT_SALARY_CONTEXT.currency && period === DEFAULT_SALARY_CONTEXT.period &&
+    basis === DEFAULT_SALARY_CONTEXT.basis;
+}
+
 export function compareSalary(salary: Salary, budget: SalaryBand | null): SalaryCompatibility {
-  if (!budget || salary.minimum === null || salary.maximum === null ||
-    salary.currency !== budget.currency || salary.basis !== budget.basis || salary.period === null) {
+  if (!budget || !isMonthlyNetCLP(budget) || !Number.isFinite(budget.maximum) || budget.maximum <= 0 ||
+    !isMonthlyNetCLP(salary) || salary.minimum === null || salary.maximum === null ||
+    !Number.isFinite(salary.minimum) || !Number.isFinite(salary.maximum) || salary.minimum <= 0 || salary.maximum < salary.minimum) {
     return 'unknown';
   }
 
-  const minimum = salary.period === 'monthly' ? salary.minimum * 12 : salary.minimum;
-  const maximum = salary.period === 'monthly' ? salary.maximum * 12 : salary.maximum;
-  const budgetMinimum = budget.period === 'monthly' ? budget.minimum * 12 : budget.minimum;
-  const budgetMaximum = budget.period === 'monthly' ? budget.maximum * 12 : budget.maximum;
-  if (minimum > budgetMaximum) return 'above';
-  if (maximum < budgetMinimum) return 'below';
-  if (minimum >= budgetMinimum && maximum <= budgetMaximum) return 'compatible';
+  if (salary.maximum <= budget.maximum) return 'compatible';
+  if (salary.minimum > budget.maximum) return 'above';
   return 'overlaps';
+}
+
+export function effectiveApplicantSalary(applicant: Pick<Applicant, 'salary' | 'salaryOverride'>): Salary {
+  return resolveSalary({ ...applicant.salary, ...applicant.salaryOverride });
+}
+
+export function suggestTopIds(
+  applicants: readonly Pick<ApplicantView, 'id' | 'effectiveSalary' | 'eligibleForTop' | 'rank'>[],
+  topCount: number,
+  draftBudget?: SalaryBand | null,
+): string[] {
+  return applicants
+    .filter((applicant) => draftBudget === undefined
+      ? applicant.eligibleForTop
+      : compareSalary(applicant.effectiveSalary, draftBudget) === 'compatible')
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, Math.max(0, Math.min(MAX_SHORTLIST, topCount)))
+    .map(({ id }) => id);
 }
 
 const orientations: Array<{ kind: Exclude<ProfileOrientation, 'mixed' | 'unknown'>; cue: RegExp }> = [
@@ -140,12 +160,14 @@ export function evaluateApplicant(applicant: Applicant, job: JobRecord, settings
 
   const criteriaWeight = criteria.reduce((sum, criterion) => sum + criterion.weight, 0);
   const score = criteriaWeight ? Math.round((100 * matchedWeight) / criteriaWeight) : null;
-  const effectiveSalary = resolveSalary({ ...applicant.salary, ...applicant.salaryOverride }, settings.salaryDefaults);
+  const effectiveSalary = effectiveApplicantSalary(applicant);
+  const compatibility = compareSalary(effectiveSalary, settings.budget);
   const jobTitle = job.structured_profile?.jobTitle || job.title;
   const titleMatch = [applicant.currentRole, applicant.headline].some((field) => field && containsCriterion(field, jobTitle));
   return {
     effectiveSalary,
-    compatibility: compareSalary(effectiveSalary, settings.budget),
+    compatibility,
+    eligibleForTop: compatibility === 'compatible',
     ...classifyOrientation(applicant),
     score,
     criteriaMatched: findings.length,
@@ -161,10 +183,6 @@ export function evaluateApplicant(applicant: Applicant, job: JobRecord, settings
   };
 }
 
-const salaryPriority: Record<SalaryCompatibility, number> = {
-  compatible: 0, below: 0, overlaps: 1, unknown: 2, above: 3,
-};
-
 export function rankPreselection(data: PreselectionData, job: JobRecord, documents: DocumentRecord[]): ApplicantView[] {
   const byId = new Map(documents.map((document) => [document.id, document]));
   return data.applicants.map((original) => {
@@ -177,7 +195,6 @@ export function rankPreselection(data: PreselectionData, job: JobRecord, documen
       documentStatus: document?.status ?? null,
     };
   }).sort((left, right) => (right.score ?? -1) - (left.score ?? -1)
-    || salaryPriority[left.compatibility] - salaryPriority[right.compatibility]
     || Number(right.titleMatch) - Number(left.titleMatch)
     || left.sourceRow - right.sourceRow || left.id.localeCompare(right.id))
     .map(({ titleMatch: _titleMatch, ...applicant }, index) => ({ ...applicant, rank: index + 1 }));

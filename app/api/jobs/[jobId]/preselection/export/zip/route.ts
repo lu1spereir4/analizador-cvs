@@ -5,7 +5,7 @@ import { listDocumentsByJob } from '@/lib/db';
 import { buildPreselectionWorkbook, preselectionWorkbookFilename } from '@/lib/export/preselection';
 import { getFileResponse } from '@/lib/storage/blob';
 import {
-  asPreselectionView, loadAuthorizedJob, loadPreselection, problem, selectedApplicants, type JobContext,
+  asPreselectionView, loadAuthorizedJob, loadPreselection, problem, requirePreselectionVersion, selectedApplicants, type JobContext,
 } from '@/lib/preselection/server';
 
 export const runtime = 'nodejs';
@@ -13,7 +13,10 @@ export const runtime = 'nodejs';
 export async function GET(req: NextRequest, context: JobContext) {
   const job = await loadAuthorizedJob(req, context);
   if (job instanceof NextResponse) return job;
-  const view = await asPreselectionView(job, await loadPreselection(job));
+  const state = await loadPreselection(job);
+  const versionError = requirePreselectionVersion(req, state.version);
+  if (versionError) return versionError;
+  const view = await asPreselectionView(job, state);
   const selected = selectedApplicants(view);
   if (!selected.some(({ documentName }) => documentName)) return problem('Vincula al menos un CV de la selección.', 400);
 

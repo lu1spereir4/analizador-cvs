@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { attachPreselectionDocument } from '@/lib/db';
-import { asPreselectionView, idSchema, json, loadAuthorizedJob, problem, type JobContext } from '@/lib/preselection/server';
+import {
+  asPreselectionView, idSchema, json, loadAuthorizedJob, loadPreselection, problem, type JobContext,
+} from '@/lib/preselection/server';
 import { getUploadedFileSize, getUploadSizeLimit } from '@/lib/storage/blob';
 import { getUploadMimeType } from '@/lib/storage/upload';
 
@@ -33,6 +35,10 @@ export async function POST(req: NextRequest, context: JobContext) {
   if (!input.success) return problem('Faltan los datos del CV o de la postulación.', 400);
 
   const { applicantId } = input.data;
+  const { data } = await loadPreselection(job);
+  if (!data.selectedIds.includes(applicantId)) {
+    return problem('Confirma la postulación dentro del Top de rentas elegibles.', 409);
+  }
   let attachment;
   if ('documentId' in input.data) {
     attachment = await attachPreselectionDocument(job.id, applicantId, { documentId: input.data.documentId });

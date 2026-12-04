@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { saveJobPreselection } from '@/lib/db';
 import { MAX_RECRUITER_REPORT_BYTES, parseRecruiterApplications, RecruiterImportError } from '@/lib/preselection/import';
 import {
-  asPreselectionView, conflictMessage, json, loadAuthorizedJob, loadPreselection, problem,
+  asPreselectionView, conflictMessage, eligibleSelectionIds, json, loadAuthorizedJob, loadPreselection, problem,
   revisionSchema, settingsSchema, type JobContext,
 } from '@/lib/preselection/server';
 
@@ -51,10 +51,6 @@ export async function POST(req: NextRequest, context: JobContext) {
       if (!parsedSettings.success) return problem('Revisa los datos de renta de la importación.', 400);
       settings = parsedSettings.data;
     }
-    if (current.data.selectedIds.length > settings.topCount) {
-      return problem('Reduce la selección al tamaño del Top o aumenta su límite.', 400);
-    }
-
     const merged = new Map(current.data.applicants.map((applicant) => [applicant.sourceKey, applicant]));
     for (const applicant of applicants) {
       const existing = merged.get(applicant.sourceKey);
@@ -68,12 +64,13 @@ export async function POST(req: NextRequest, context: JobContext) {
       });
     }
 
-    const saved = await saveJobPreselection(job.id, version.data, {
+    const next = {
       ...current.data,
       source: { ...source, sourceJobId: source.sourceJobId ?? previousSource ?? null, importedAt: new Date().toISOString() },
       settings,
       applicants: [...merged.values()],
-    });
+    };
+    const saved = await saveJobPreselection(job.id, version.data, { ...next, selectedIds: eligibleSelectionIds(next) });
     return saved ? json(await asPreselectionView(job, saved)) : problem(conflictMessage, 409);
   } catch (error) {
     if (error instanceof RecruiterImportError) return problem(error.message, 400);

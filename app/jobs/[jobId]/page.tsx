@@ -42,6 +42,7 @@ type JobDetailTab = 'preselection' | 'cvs' | 'audio';
 
 export default function JobDetailPage({ params }: PageProps) {
   const { jobId } = use(params);
+  const tabKey = 'talentrank:job-tab:' + jobId;
 
   const [activeTab, setActiveTab] = useState<JobDetailTab | null>(null);
   const [job, setJob] = useState<JobRecord | null>(null);
@@ -69,7 +70,16 @@ export default function JobDetailPage({ params }: PageProps) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Error al cargar proceso');
       setJob(data.job);
-      setActiveTab((current) => current ?? (data.totalDocuments > 0 ? 'cvs' : 'preselection'));
+      setActiveTab((current) => {
+        if (current) return current;
+        try {
+          const saved = window.sessionStorage.getItem(tabKey);
+          if (saved === 'preselection' || saved === 'cvs' || saved === 'audio') return saved;
+        } catch {
+          // A blocked session store uses the normal initial tab.
+        }
+        return data.totalDocuments > 0 ? 'cvs' : 'preselection';
+      });
       if (data.job?.scoring_config?.topCandidatesCount) {
         setTopCount(data.job.scoring_config.topCandidatesCount);
       }
@@ -109,6 +119,15 @@ export default function JobDetailPage({ params }: PageProps) {
     setActiveTab(null);
     loadAll();
   }, [jobId]);
+
+  useEffect(() => {
+    if (!activeTab || job?.id !== jobId) return;
+    try {
+      window.sessionStorage.setItem(tabKey, activeTab);
+    } catch {
+      // The current tab is still available while the page remains open.
+    }
+  }, [activeTab, job?.id, jobId, tabKey]);
 
   const handleToggleCompare = (candidateId: string) => {
     setCompareIds((prev) => {
@@ -253,14 +272,16 @@ export default function JobDetailPage({ params }: PageProps) {
 
           {/* Primary Process Controls */}
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={() => setShowConfigModal(true)}
-              className="px-3.5 py-2.5 bg-white border border-slate-300 hover:border-slate-400 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5"
-              title="Ajustar tamaño del ranking y ponderaciones"
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
-              <span>Algoritmo · Top {topCount}</span>
-            </button>
+            {activeTab === 'cvs' && (
+              <button
+                onClick={() => setShowConfigModal(true)}
+                className="px-3.5 py-2.5 bg-white border border-slate-300 hover:border-slate-400 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold shadow-sm transition inline-flex items-center gap-1.5"
+                title="Ajustar tamaño del ranking y ponderaciones"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
+                <span>Algoritmo · Top {topCount}</span>
+              </button>
+            )}
 
             {activeTab === 'cvs' && candidates.length >= 2 && (
               <button

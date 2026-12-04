@@ -7,6 +7,9 @@ export interface SalaryContext {
   basis: SalaryBasis | null;
 }
 
+export const DEFAULT_SALARY_CONTEXT = { currency: 'CLP', period: 'monthly', basis: 'net' } as const satisfies SalaryContext;
+export const MAX_SHORTLIST = 200;
+
 export interface Salary extends SalaryContext {
   raw: string | null;
   minimum: number | null;
@@ -17,7 +20,7 @@ export interface SalaryBand {
   currency: string;
   period: SalaryPeriod;
   basis: SalaryBasis;
-  minimum: number;
+  minimum: number | null;
   maximum: number;
 }
 
@@ -95,6 +98,7 @@ export type SalaryCompatibility = 'compatible' | 'overlaps' | 'above' | 'below' 
 export interface ApplicantView extends Omit<Applicant, 'sourceKey' | 'answers'> {
   effectiveSalary: Salary;
   compatibility: SalaryCompatibility;
+  eligibleForTop: boolean;
   orientation: ProfileOrientation;
   orientationEvidence: string[];
   score: number | null;
@@ -114,6 +118,7 @@ export interface PreselectionView {
   settings: PreselectionSettings;
   applicants: ApplicantView[];
   selectedIds: string[];
+  suggestedIds: string[];
   hasStructuredProfile: boolean;
 }
 
@@ -126,8 +131,8 @@ export const ORIENTATION_LABELS = {
 } satisfies Record<ProfileOrientation, string>;
 
 export const SALARY_COMPATIBILITY_LABELS = {
-  compatible: 'Dentro de banda',
-  overlaps: 'Rango superpuesto',
+  compatible: 'Dentro del tope',
+  overlaps: 'Rango cruza el tope',
   above: 'Sobre el tope',
   below: 'Bajo la banda',
   unknown: 'Por confirmar',

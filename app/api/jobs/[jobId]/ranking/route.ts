@@ -5,10 +5,10 @@ import {
   listAnalysesByJob,
   listDocumentsByJob,
   listAudioInterviewsByJob,
-  getJobPreselection,
 } from '@/lib/db';
 import { buildBidirectionalAudioLinks } from '@/lib/analysis/audioMatching';
-import { classifyOrientation, resolveSalary } from '@/lib/preselection/evaluation';
+import { classifyOrientation, effectiveApplicantSalary } from '@/lib/preselection/evaluation';
+import { loadPreselection } from '@/lib/preselection/server';
 
 interface RouteContext {
   params: Promise<{ jobId: string }>;
@@ -30,7 +30,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
     listAnalysesByJob(jobId),
     listDocumentsByJob(jobId),
     listAudioInterviewsByJob(jobId),
-    getJobPreselection(jobId),
+    loadPreselection(job),
   ]);
   const docMap = new Map(documents.map((d) => [d.id, d]));
   const applicantsByDocument = new Map(preselection?.data.applicants.flatMap((applicant) =>
@@ -65,7 +65,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
       combinedScore,
       preselection: preselection && applicant ? {
         profileUrl: applicant.linkedinUrl,
-        salary: resolveSalary({ ...applicant.salary, ...applicant.salaryOverride }, preselection.data.settings.salaryDefaults),
+        salary: effectiveApplicantSalary(applicant),
         orientation: classifyOrientation(applicant).orientation,
       } : null,
       document: doc

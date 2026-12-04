@@ -12,11 +12,10 @@ import {
 } from '@/lib/preselection/types';
 import { computeFileSha256, uploadCandidateFile } from '@/lib/storage/uploadClient';
 import LinkedInProfileLink from './LinkedInProfileLink';
-import { SalaryBandFields } from './SalaryFields';
 import { jsonRequest, preselectionRequest } from './client';
 import {
-  bandTone, buttonClass, formatSalaryAmount, formatSalaryContext, inputClass, labelClass,
-  orientationTone, parseSalaryBand, pillClass, primaryButtonClass, salaryBandDraft,
+  bandTone, buttonClass, formatClpAmount, formatSalaryAmount, formatSalaryContext, inputClass, labelClass,
+  monthlyNetClp, orientationTone, parseClpAmount, pillClass, primaryButtonClass,
 } from './presentation';
 
 const sourceLabels: Record<EvidenceSourceType, string> = {
@@ -33,6 +32,14 @@ function evidenceHref(value: string | null) {
   } catch {
     return null;
   }
+}
+
+function correctionInput(applicant: ApplicantView) {
+  const { effectiveSalary } = applicant;
+  if (effectiveSalary.currency !== 'CLP' || effectiveSalary.period !== 'monthly' ||
+    effectiveSalary.basis !== 'net' || effectiveSalary.minimum === null ||
+    effectiveSalary.minimum !== effectiveSalary.maximum) return '';
+  return formatClpAmount(effectiveSalary.minimum);
 }
 
 interface Props {
@@ -55,14 +62,7 @@ export default function ApplicantReviewDialog({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
-  const [salaryDraft, setSalaryDraft] = useState(() => ({
-    ...salaryBandDraft(applicant.salaryOverride),
-    minimum: String(applicant.effectiveSalary.minimum ?? ''),
-    maximum: String(applicant.effectiveSalary.maximum ?? ''),
-    currency: applicant.effectiveSalary.currency,
-    period: applicant.effectiveSalary.period,
-    basis: applicant.effectiveSalary.basis,
-  }));
+  const [salaryDraft, setSalaryDraft] = useState(() => correctionInput(applicant));
   const [documents, setDocuments] = useState<DocumentRecord[] | null>(null);
   const [documentId, setDocumentId] = useState('');
   const [evidence, setEvidence] = useState({
@@ -96,22 +96,14 @@ export default function ApplicantReviewDialog({
 
   async function saveSalary(reset = false) {
     await run(async () => {
-      const salary = reset ? null : parseSalaryBand(salaryDraft);
+      const amount = reset ? null : parseClpAmount(salaryDraft);
+      const salary = amount === null ? null : { ...monthlyNetClp, minimum: amount, maximum: amount };
       const view = await preselectionRequest<PreselectionView>(base, jsonRequest('PATCH', {
         version, salaryCorrection: { applicantId: applicant.id, salary },
       }));
       onUpdate(view);
       const updated = view.applicants.find((item) => item.id === applicant.id);
-      if (updated) {
-        const { effectiveSalary } = updated;
-        setSalaryDraft({
-          minimum: String(effectiveSalary.minimum ?? ''),
-          maximum: String(effectiveSalary.maximum ?? ''),
-          currency: effectiveSalary.currency,
-          period: effectiveSalary.period,
-          basis: effectiveSalary.basis,
-        });
-      }
+      if (updated) setSalaryDraft(correctionInput(updated));
     }, reset ? 'Se restauró la renta importada.' : 'Renta actualizada.');
   }
 
@@ -265,11 +257,14 @@ export default function ApplicantReviewDialog({
               </p>
               {applicant.salary.raw && <p className="break-words text-xs text-slate-600">Respuesta original · {applicant.salary.raw}</p>}
               <details>
-                <summary className="cursor-pointer text-xs font-bold text-indigo-700">Corregir renta</summary>
+                <summary className="cursor-pointer text-xs font-bold text-indigo-700">Confirmar o corregir renta</summary>
                 <form onSubmit={(event) => { event.preventDefault(); void saveSalary(); }} className="mt-3 space-y-3">
-                  <fieldset disabled={busy} className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-                    <SalaryBandFields value={salaryDraft} onChange={setSalaryDraft} />
-                  </fieldset>
+                  <label className={labelClass + ' max-w-xs'}>
+                    Renta confirmada líquida mensual (CLP)
+                    <input type="text" inputMode="numeric" required maxLength={20} disabled={busy}
+                      value={salaryDraft} onChange={(event) => setSalaryDraft(event.target.value)}
+                      placeholder="Ej. 1.500.000" className={inputClass + ' tabular-nums'} />
+                  </label>
                   <div className="flex flex-wrap gap-2">
                     <button type="submit" disabled={busy} className={primaryButtonClass}>Guardar renta</button>
                     {applicant.salaryOverride && (
@@ -328,7 +323,7 @@ export default function ApplicantReviewDialog({
                     </form>
                   ) : <p className="text-xs text-slate-500">No hay CV cargados disponibles para vincular.</p>)}
                 </>
-              ) : <p className="text-sm text-slate-600">Aprueba a esta persona en el Top para vincular su CV.</p>}
+              ) : <p className="text-sm text-slate-600">Continúa a los CV con esta persona en el Top para vincular su archivo.</p>}
             </section>
           </>
         ) : (

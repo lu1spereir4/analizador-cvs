@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import ExcelJS from 'exceljs';
+import { DEFAULT_SALARY_CONTEXT } from './types';
 import type { ImportedApplicant, RecruiterImport, Salary } from './types';
 
 export const MAX_RECRUITER_REPORT_BYTES = 4 * 1024 * 1024;
@@ -36,7 +37,7 @@ function fold(value: string): string {
 
 function cleanText(value: string, limit = 600): string | null {
   const normalized = value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim();
-  return !normalized || /^(?:[-—]+|n\/?a|s\/?i|\(null\)|null|none|no informado)$/i.test(normalized)
+  return !normalized || /^(?:[-—]+|n\/?a|s\/i|\(null\)|null|none|no informado)$/i.test(normalized)
     ? null
     : normalized.slice(0, limit);
 }
@@ -182,18 +183,20 @@ export function parseRecruiterSalary(raw: string | null, question = ''): Salary 
   const descriptor = fold(`${question} ${answer ?? ''}`);
   const net = /\b(liquid[oa]s?|net[oa]s?|net)\b/.test(descriptor);
   const gross = /\b(brut[oa]s?|gross)\b/.test(descriptor);
-  const basis = net === gross ? null : net ? 'net' : 'gross';
+  const basis = net && gross ? null : gross ? 'gross' : DEFAULT_SALARY_CONTEXT.basis;
   const monthly = /(?:\b(?:mensual(?:es)?|mensualmente|monthly|al mes|por mes)\b|\/mes\b)/.test(descriptor);
   const annual = /(?:\b(?:anual(?:es)?|anualmente|annual(?:ly)?|por ano|al ano)\b|\/ano\b)/.test(descriptor);
-  const period = monthly === annual ? null : monthly ? 'monthly' : 'annual';
+  const otherPeriod = /(?:\b(?:semanal(?:es)?|quincenal(?:es)?|diari[oa]s?|por hora|por dia|al dia|por semana|a la semana|hourly|weekly|daily)\b|\/(?:hora|dia|semana)\b)/.test(descriptor);
+  const period = otherPeriod || (monthly && annual) ? null : annual ? 'annual' : DEFAULT_SALARY_CONTEXT.period;
   const currencies = [
     /\b(?:clp|pesos chilenos)\b/.test(descriptor) ? 'CLP' : null,
     /(?:\b(?:usd|dolares(?: estadounidenses)?)\b|\bus\$)/.test(descriptor) ? 'USD' : null,
     /\b(?:eur|euros?)\b|€/.test(descriptor) ? 'EUR' : null,
   ].filter((value): value is string => value !== null);
-  const currency = currencies.length === 1 ? currencies[0] : null;
+  const otherCurrency = /\b(?:uf|utm|ars|mxn|brl|pen|cop|gbp|cad|aud|pesos argentinos|pesos mexicanos|pesos colombianos|reales brasilenos|soles peruanos|libras esterlinas)\b|[£¥]/.test(descriptor);
+  const currency = otherCurrency || currencies.length > 1 ? null : currencies[0] ?? DEFAULT_SALARY_CONTEXT.currency;
   const salary: Salary = { raw: answer, minimum: null, maximum: null, currency, period, basis };
-  if (!answer || currencies.length > 1 || (net && gross) || (monthly && annual)) return salary;
+  if (!answer || currency === null || period === null || basis === null) return salary;
 
   const cleaned = fold(answer)
     .replace(/\bus\$|[$€]/g, ' ')
@@ -213,7 +216,7 @@ export function parseRecruiterSalary(raw: string | null, question = ''): Salary 
   const maximum = parts[1] !== undefined ? parseAmount(parts[1]) : minimum;
   if (minimum === null || maximum === null || maximum < minimum) return salary;
   // Bare short numbers are commonly a shorthand for thousands or millions in these reports.
-  if (!currency && !period && !MONEY_SUFFIX.test(parts[0]) && sharedMultiplier === 1 && minimum < 10_000) return salary;
+  if (!currencies.length && !monthly && !annual && !MONEY_SUFFIX.test(parts[0]) && sharedMultiplier === 1 && minimum < 10_000) return salary;
   return { ...salary, minimum, maximum };
 }
 

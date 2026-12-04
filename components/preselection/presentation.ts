@@ -40,28 +40,17 @@ export function formatSalaryContext(salary: SalaryContext) {
   return [period, basis].filter(Boolean).join(' · ');
 }
 
-export interface SalaryBandDraft extends SalaryContext {
-  minimum: string;
-  maximum: string;
+export const monthlyNetClp = { currency: 'CLP', period: 'monthly', basis: 'net' } as const;
+
+export function formatClpAmount(amount: number) {
+  return moneyFormat.format(amount);
 }
 
-export const emptySalaryContext: SalaryContext = { currency: null, period: null, basis: null };
-
-export function salaryBandDraft(band: SalaryBand | null | undefined): SalaryBandDraft {
-  if (!band) return { ...emptySalaryContext, minimum: '', maximum: '' };
-  return { ...band, minimum: String(band.minimum), maximum: String(band.maximum) };
-}
-
-export function parseSalaryBand(draft: SalaryBandDraft): SalaryBand | null {
-  if (!draft.minimum && !draft.maximum) return null;
-  const minimum = Number(draft.minimum || draft.maximum);
-  const maximum = Number(draft.maximum || draft.minimum);
-  const currency = draft.currency?.trim().toUpperCase();
-  if (!Number.isFinite(minimum) || !Number.isFinite(maximum) || minimum <= 0 || maximum < minimum) {
-    throw new Error('Ingresa montos positivos y un máximo igual o mayor que el mínimo.');
+export function parseClpAmount(value: string): number {
+  const text = value.trim();
+  const amount = /^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(text) ? Number(text.replaceAll('.', '')) : NaN;
+  if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 1_000_000_000_000) {
+    throw new Error('Ingresa un monto válido en pesos chilenos, por ejemplo 1.500.000.');
   }
-  if (!currency || !/^[A-Z]{3}$/.test(currency) || !draft.period || !draft.basis) {
-    throw new Error('Indica moneda, período y base para comparar la renta.');
-  }
-  return { minimum, maximum, currency, period: draft.period, basis: draft.basis };
+  return amount;
 }

@@ -19,7 +19,8 @@ const documentLabels: Record<DocumentStatus, string> = {
 interface Props {
   rows: ApplicantView[];
   positions: Map<string, number>;
-  approvedIds: Set<string>;
+  showSelectionActions: boolean;
+  emptyMessage?: string;
   busy: boolean;
   page: number;
   onPage: (value: number) => void;
@@ -27,19 +28,23 @@ interface Props {
   onReview: (id: string) => void;
 }
 
-export default function ApplicantTable({ rows, positions, approvedIds, busy, page, onPage, onToggle, onReview }: Props) {
+export default function ApplicantTable({
+  rows, positions, showSelectionActions, emptyMessage, busy, page, onPage, onToggle, onReview,
+}: Props) {
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   const currentPage = Math.min(page, pageCount);
   const start = (currentPage - 1) * pageSize;
   const items = rows.slice(start, start + pageSize);
 
   if (items.length === 0) return (
-    <p className="rounded-lg border border-slate-200 p-4 text-sm text-slate-600">Ninguna postulación coincide con estos filtros.</p>
+    <p className="rounded-lg border border-slate-200 p-4 text-sm text-slate-600">
+      {emptyMessage ?? 'Ninguna postulación coincide con estos filtros.'}
+    </p>
   );
 
   return (
     <>
-      <div className="overflow-x-auto rounded-xl border border-slate-200">
+      <div className="relative overflow-x-auto rounded-xl border border-slate-200">
         <table className="w-full min-w-[52rem] table-fixed text-left text-sm">
           <caption className="sr-only">Postulantes del reporte de LinkedIn Recruiter</caption>
           <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
@@ -55,23 +60,24 @@ export default function ApplicantTable({ rows, positions, approvedIds, busy, pag
           <tbody className="divide-y divide-slate-100">
             {items.map((applicant) => {
               const position = positions.get(applicant.id);
-              const saved = approvedIds.has(applicant.id);
               const money = formatSalaryAmount(applicant.effectiveSalary);
               const context = formatSalaryContext(applicant.effectiveSalary);
               return (
                 <tr key={applicant.id} className={position ? 'bg-indigo-50/35' : 'hover:bg-slate-50'}>
                   <td className="px-3 py-2.5 align-top">
-                    <label className="flex w-fit cursor-pointer items-center gap-1.5 text-xs font-bold text-indigo-800 tabular-nums">
-                      <input
-                        type="checkbox"
-                        checked={Boolean(position)}
-                        disabled={busy}
-                        aria-label={`Incluir a ${applicant.name} en el Top`}
-                        onChange={() => onToggle(applicant.id)}
-                        className="size-4 accent-indigo-600"
-                      />
+                    <div className="flex w-fit items-center gap-1.5 text-xs font-bold text-indigo-800 tabular-nums">
+                      {showSelectionActions && (
+                        <input
+                          type="checkbox"
+                          checked={Boolean(position)}
+                          disabled={busy || !applicant.eligibleForTop}
+                          aria-label={`Incluir a ${applicant.name} en el Top`}
+                          onChange={() => onToggle(applicant.id)}
+                          className="size-4 accent-indigo-600 disabled:cursor-not-allowed"
+                        />
+                      )}
                       {position ? `#${position}` : null}
-                    </label>
+                    </div>
                   </td>
                   <td className="px-3 py-2.5 align-top">
                     <p className="break-words text-sm font-bold text-slate-900">{applicant.name}</p>
@@ -79,7 +85,7 @@ export default function ApplicantTable({ rows, positions, approvedIds, busy, pag
                       {[applicant.currentRole || applicant.headline, applicant.company].filter(Boolean).join(' · ')}
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                      {saved && (applicant.linkedinUrl
+                      {position && (applicant.linkedinUrl
                         ? <LinkedInProfileLink href={applicant.linkedinUrl} />
                         : <span className="text-xs text-slate-500">Sin URL directa</span>)}
                       {applicant.documentId && (
@@ -110,12 +116,14 @@ export default function ApplicantTable({ rows, positions, approvedIds, busy, pag
                   <td className="px-3 py-2.5 text-right align-top">
                     <button
                       type="button"
-                      aria-label={`Revisar postulación de ${applicant.name}`}
+                      aria-label={showSelectionActions || applicant.documentId
+                        ? `Revisar postulación de ${applicant.name}`
+                        : `Vincular CV de ${applicant.name}`}
                       disabled={busy}
                       onClick={() => onReview(applicant.id)}
                       className="rounded text-xs font-bold text-indigo-700 hover:underline"
                     >
-                      Revisar
+                      {showSelectionActions || applicant.documentId ? 'Revisar' : 'Vincular CV'}
                     </button>
                   </td>
                 </tr>

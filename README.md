@@ -36,6 +36,14 @@ Descargar ZIP (Top 12 renombrados + Ranking.csv + Ranking.json)
 
 ---
 
+## Preselección desde LinkedIn Recruiter
+
+En la pestaña **Preselección**, carga el reporte Excel de postulantes e indica la **renta máxima líquida mensual en CLP**. Pulsa **Continuar** para revisar el Top antes de descargar los CV en Recruiter.
+
+El tamaño del Top actualiza la selección al instante, ordenada por ajuste al cargo y limitada a las personas cuya renta completa cabe dentro del máximo. Las rentas desconocidas, sobre el tope o expresadas explícitamente en otra base, moneda o período quedan pendientes de revisión. Si cumplen menos personas que las solicitadas, se muestra el número disponible. Los datos de renta omitidos en el reporte se consideran CLP, líquidos y mensuales.
+
+La descarga del **Excel Masisa** guarda el Top actual y conserva su orden, rentas y enlaces a LinkedIn. **Continuar a los CV** guarda la misma selección y permite vincular los archivos descargados individualmente desde Recruiter para analizar ese conjunto. También se puede revisar o corregir la renta de una postulación, conservando el texto original del reporte.
+
 ## Desarrollo local
 
 Con Node.js 24, instala las dependencias y copia la plantilla de variables.
