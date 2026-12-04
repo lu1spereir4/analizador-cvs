@@ -1092,62 +1092,44 @@ export async function listAudioInterviewsByJob(jobId: string): Promise<AudioInte
 
 export async function updateAudioInterview(
   id: string,
-  updates: Partial<AudioInterviewRecord>
+  updates: Partial<AudioInterviewRecord>,
 ): Promise<AudioInterviewRecord | null> {
-  const existing = await getAudioInterview(id);
-  if (!existing) return null;
-
-  const now = new Date().toISOString();
-  const updated: AudioInterviewRecord = {
-    ...existing,
-    ...updates,
-    updated_at: now,
-  };
-
   const pool = await getActivePool();
+  const now = new Date().toISOString();
+  const analysisMatch = updates.status === 'completed' && updates.match_method === 'auto';
   if (pool) {
+    const columns = [
+      'status', 'error', 'candidate_name', 'evaluator_name', 'evaluation_date', 'transcription',
+      'pauta_text', 'interview_score', 'competencies', 'guia_observacion', 'resumen_ejecutivo',
+      'recomendacion', 'rank', 'candidate_analysis_id', 'match_method',
+    ] as const;
+    const values: unknown[] = [id, now];
+    const sets = ['updated_at = $2'];
+    for (const column of columns) {
+      const value = updates[column];
+      if (value === undefined) continue;
+      values.push(column === 'competencies' || column === 'guia_observacion' ? JSON.stringify(value) : value);
+      const parameter = `$${values.length}`;
+      if (analysisMatch && (column === 'candidate_analysis_id' || column === 'match_method')) {
+        sets.push(`${column} = CASE WHEN match_method = 'manual' THEN ${column} ELSE ${parameter} END`);
+      } else {
+        sets.push(`${column} = ${parameter}`);
+      }
+    }
     const res = await pool.query(
-        `UPDATE audio_interviews SET
-          status = $2,
-          error = $3,
-          candidate_name = $4,
-          evaluator_name = $5,
-          evaluation_date = $6,
-          transcription = $7,
-          pauta_text = $8,
-          interview_score = $9,
-          competencies = $10,
-          guia_observacion = $11,
-          resumen_ejecutivo = $12,
-          recomendacion = $13,
-          rank = $14,
-          candidate_analysis_id = $15,
-          match_method = $16,
-          updated_at = $17
-        WHERE id = $1 RETURNING *`,
-        [
-          id,
-          updated.status,
-          updated.error || null,
-          updated.candidate_name || null,
-          updated.evaluator_name || null,
-          updated.evaluation_date || null,
-          updated.transcription || null,
-          updated.pauta_text || null,
-          updated.interview_score ?? null,
-          JSON.stringify(updated.competencies || []),
-          JSON.stringify(updated.guia_observacion || null),
-          updated.resumen_ejecutivo || null,
-          updated.recomendacion || null,
-          updated.rank ?? null,
-          updated.candidate_analysis_id ?? null,
-          updated.match_method ?? null,
-          now,
-        ]
+      `UPDATE audio_interviews SET ${sets.join(', ')} WHERE id = $1 RETURNING *`,
+      values,
     );
     return res.rows[0] ? normalizeAudioInterviewRow(res.rows[0]) : null;
   }
 
+  const existing = memoryDb.audioInterviews.get(id);
+  if (!existing) return null;
+  const updated = { ...existing, ...updates, updated_at: now };
+  if (analysisMatch && existing.match_method === 'manual') {
+    updated.match_method = existing.match_method;
+    updated.candidate_analysis_id = existing.candidate_analysis_id;
+  }
   memoryDb.audioInterviews.set(id, updated);
   persistMemoryDb();
   return updated;
