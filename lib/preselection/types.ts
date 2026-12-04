@@ -90,6 +90,30 @@ export interface PreselectionData {
   settings: PreselectionSettings;
   applicants: Applicant[];
   selectedIds: string[];
+  batch?: { id: string; documentIds: string[] };
+  preventAutoLinkDocumentIds?: string[];
+}
+
+export interface PreselectionBatchDocument {
+  documentId: string;
+  fileName: string;
+  extractedName: string | null;
+  applicantId: string | null;
+  status: 'pending' | 'processing' | 'linked' | 'outside_top' | 'needs_review' | 'failed';
+  reason: string | null;
+}
+
+export interface PreselectionBatchResponse {
+  version: number;
+  batch: {
+    id: string;
+    status: 'processing' | 'completed' | 'partial_failure' | 'interrupted';
+    totalDocuments: number;
+    processedDocuments: number;
+    linkedDocuments: number;
+    reviewDocuments: number;
+    documents: PreselectionBatchDocument[];
+  } | null;
 }
 
 export type ProfileOrientation = 'technical' | 'management' | 'executive' | 'mixed' | 'unknown';

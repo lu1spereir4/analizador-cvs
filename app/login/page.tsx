@@ -56,49 +56,48 @@ export default function LoginPage() {
           <div className="relative z-10">
             <div className="inline-flex items-center gap-2.5 mb-8">
               <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur border border-white/15 flex items-center justify-center">
-                <Layers className="w-5 h-5 text-indigo-300" />
+                <Layers className="w-5 h-5 text-pink-300" />
               </div>
               <div>
                 <span className="font-extrabold text-lg tracking-tight text-white">
-                  TalentRank <span className="text-indigo-400">AI</span>
+                  TalentRank <span className="text-pink-400">AI</span>
                 </span>
                 <span className="block text-[11px] text-slate-400 font-medium -mt-0.5">
-                  Talent Intelligence Suite 360°
+                  Tu espacio de reclutamiento
                 </span>
               </div>
             </div>
 
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/25 text-indigo-200 text-xs font-semibold mb-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-500/15 border border-pink-400/25 text-pink-200 text-xs font-semibold mb-4">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              Evaluación Masiva Auditada • 200 a 500 CVs por Vacante
+              Del primer filtro a la evaluación completa
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white leading-[1.15]">
-              Selección ejecutiva basada en{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-sky-300 to-emerald-300">
-                evidencia verificable
+              Encuentra a las personas indicadas para{' '}
+              <span className="text-pink-200">
+                cada cargo
               </span>
               .
             </h1>
             <p className="text-sm text-slate-300/90 mt-4 leading-relaxed max-w-xl">
-              Combina extracción estructurada por IA, algoritmos matemáticos transparentes y
-              evaluación conductual STAR en audio para identificar al talento ideal con trazabilidad
-              completa.
+              Preselecciona por perfil y renta, carga los CV en un solo lote y revisa
+              las coincidencias y evidencias en un mismo lugar.
             </p>
 
             {/* Pillars */}
             <div className="mt-8 space-y-3.5">
               <div className="flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/[0.04] border border-white/10 backdrop-blur-sm">
-                <div className="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center shrink-0 mt-0.5">
-                  <Scale className="w-4 h-4 text-indigo-300" />
+                <div className="w-9 h-9 rounded-xl bg-pink-500/20 border border-pink-400/30 flex items-center justify-center shrink-0 mt-0.5">
+                  <Scale className="w-4 h-4 text-pink-300" />
                 </div>
                 <div>
                   <h3 className="text-xs font-bold text-white uppercase tracking-wider">
-                    Scoring Determinista Separado de la IA
+                    Un Top que cumple tu presupuesto
                   </h3>
                   <p className="text-xs text-slate-300/80 mt-0.5 leading-relaxed">
-                    Ponderaciones ajustables en vivo para requisitos obligatorios, experiencia,
-                    estabilidad laboral y deseables sin sesgos de caja negra.
+                    Ajusta la cantidad de postulantes y trabaja con una selección que cumple
+                    la renta máxima líquida mensual del cargo.
                   </p>
                 </div>
               </div>
@@ -109,11 +108,11 @@ export default function LoginPage() {
                 </div>
                 <div>
                   <h3 className="text-xs font-bold text-white uppercase tracking-wider">
-                    Cruce 360° CV ↔ Entrevistas de Audio STAR
+                    Todos los CV en una sola carga
                   </h3>
                   <p className="text-xs text-slate-300/80 mt-0.5 leading-relaxed">
-                    Soporte nativo hasta 200 MB vía Google File API, generación de Pauta de 8
-                    competencias, Guía de Entrevista por brechas e Informes One-Pager PDF.
+                    Arrastra los archivos o el ZIP de perfiles. La IA lee cada documento,
+                    identifica a la persona y prepara su evaluación.
                   </p>
                 </div>
               </div>
@@ -124,11 +123,11 @@ export default function LoginPage() {
                 </div>
                 <div>
                   <h3 className="text-xs font-bold text-white uppercase tracking-wider">
-                    Blindaje Anti-Prompt Injection & Deduplicación SHA-256
+                    Evidencia para tu revisión
                   </h3>
                   <p className="text-xs text-slate-300/80 mt-0.5 leading-relaxed">
-                    Sanitización contra instrucciones ocultas en CVs y ahorro operativo con Context
-                    Caching.
+                    Consulta experiencia, fortalezas, requisitos pendientes y entrevistas.
+                    Las coincidencias dudosas quedan disponibles para confirmar.
                   </p>
                 </div>
               </div>
@@ -147,7 +146,7 @@ export default function LoginPage() {
         {/* Right Access Form Panel */}
         <div className="lg:col-span-5 p-8 sm:p-12 flex flex-col justify-center bg-white">
           <div className="max-w-sm w-full mx-auto">
-            <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center mb-5 shadow-sm">
+            <div className="w-12 h-12 rounded-2xl bg-pink-50 border border-pink-100 text-pink-600 flex items-center justify-center mb-5 shadow-sm">
               <Lock className="w-5 h-5" />
             </div>
 
@@ -177,7 +176,7 @@ export default function LoginPage() {
                     placeholder="Ingresa tu clave de acceso..."
                     required
                     autoFocus
-                    className="w-full pl-4 pr-11 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 focus:bg-white transition"
+                    className="w-full pl-4 pr-11 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-pink-500/30 focus:border-pink-500 focus:bg-white transition"
                   />
                   <button
                     type="button"
@@ -194,7 +193,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 px-4 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl text-sm font-bold shadow-sm hover:shadow-md transition-all duration-200 disabled:opacity-50 inline-flex items-center justify-center gap-2 group"
+                className="w-full py-3 px-4 bg-slate-900 hover:bg-pink-600 text-white rounded-xl text-sm font-bold shadow-sm hover:shadow-md transition-all duration-200 disabled:opacity-50 inline-flex items-center justify-center gap-2 group"
               >
                 {loading ? (
                   <>

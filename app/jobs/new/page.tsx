@@ -207,7 +207,7 @@ export default function NewJobPage() {
       <div>
         <Link
           href="/jobs"
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition mb-3"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-pink-600 transition mb-3"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Volver a Procesos</span>
@@ -226,13 +226,13 @@ export default function NewJobPage() {
       <div className="grid grid-cols-2 gap-3 bg-white border border-slate-200/90 rounded-2xl p-3 shadow-soft">
         <div
           className={`flex items-center gap-3 p-3 rounded-xl transition ${
-            !profile ? 'bg-indigo-50/80 border border-indigo-200/80' : 'bg-emerald-50/60'
+            !profile ? 'bg-pink-50/80 border border-pink-200/80' : 'bg-emerald-50/60'
           }`}
         >
           <div
             className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black shrink-0 ${
               !profile
-                ? 'bg-indigo-600 text-white shadow-sm'
+                ? 'bg-pink-600 text-white shadow-sm'
                 : 'bg-emerald-600 text-white'
             }`}
           >
@@ -251,13 +251,13 @@ export default function NewJobPage() {
         <div
           className={`flex items-center gap-3 p-3 rounded-xl transition ${
             profile
-              ? 'bg-indigo-50/80 border border-indigo-200/80'
+              ? 'bg-pink-50/80 border border-pink-200/80'
               : 'bg-slate-50 text-slate-400'
           }`}
         >
           <div
             className={`w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black shrink-0 ${
-              profile ? 'bg-indigo-600 text-white shadow-sm' : 'bg-slate-200 text-slate-500'
+              profile ? 'bg-pink-600 text-white shadow-sm' : 'bg-slate-200 text-slate-500'
             }`}
           >
             2
@@ -291,7 +291,7 @@ export default function NewJobPage() {
           <div>
             <div className="flex items-center justify-between mb-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <Wand2 className="w-3.5 h-3.5 text-indigo-500" />
+                <Wand2 className="w-3.5 h-3.5 text-pink-500" />
                 Plantillas rápidas de demostración
               </span>
             </div>
@@ -304,7 +304,7 @@ export default function NewJobPage() {
                     setTitle(tpl.title);
                     setRawDescription(tpl.description);
                   }}
-                  className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 border border-slate-200 hover:border-indigo-200 text-xs font-semibold transition"
+                  className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-pink-50 text-slate-700 hover:text-pink-700 border border-slate-200 hover:border-pink-200 text-xs font-semibold transition"
                 >
                   {tpl.label}
                 </button>
@@ -322,7 +322,7 @@ export default function NewJobPage() {
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ej. Data Engineer Senior, Subgerente Comercial, Analista Financiero..."
               required
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 focus:bg-white transition"
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-pink-500/25 focus:border-pink-500 focus:bg-white transition"
             />
           </div>
 
@@ -341,14 +341,14 @@ export default function NewJobPage() {
               onChange={(e) => setRawDescription(e.target.value)}
               placeholder="Pega aquí el aviso o perfil completo de la posición: años de experiencia, herramientas excluyentes, estudios, idiomas y deseables..."
               required
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 focus:bg-white font-mono transition"
+              className="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-pink-500/25 focus:border-pink-500 focus:bg-white font-mono transition"
             />
           </div>
 
           <button
             type="submit"
             disabled={parsing}
-            className="w-full py-3.5 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl text-sm font-bold shadow-sm hover:shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full py-3.5 bg-slate-900 hover:bg-pink-600 text-white rounded-xl text-sm font-bold shadow-sm hover:shadow-md transition-all disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {parsing ? (
               <>
@@ -357,7 +357,7 @@ export default function NewJobPage() {
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4 text-indigo-300" />
+                <Sparkles className="w-4 h-4 text-pink-300" />
                 <span>
                   {profile
                     ? 'Volver a generar matriz con IA'
@@ -371,10 +371,10 @@ export default function NewJobPage() {
 
       {/* Step 2: Review and Edit AI Structured Criteria */}
       {profile && (
-        <div className="bg-white border-2 border-indigo-200/80 rounded-2xl p-6 sm:p-8 shadow-elevated space-y-7 animate-slide-up">
+        <div className="bg-white border-2 border-pink-200/80 rounded-2xl p-6 sm:p-8 shadow-elevated space-y-7 animate-slide-up">
           <div className="border-b border-slate-100 pb-5 flex flex-wrap items-start justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-3 py-1 rounded-full">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-pink-700 bg-pink-50 border border-pink-200 px-3 py-1 rounded-full">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 Paso 2: Validación Humana de Matriz
               </span>
@@ -433,7 +433,7 @@ export default function NewJobPage() {
                     placeholder="Añadir requisito excluyente..."
                     value={newMustHave}
                     onChange={(e) => setNewMustHave(e.target.value)}
-                    className="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 outline-none"
+                    className="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-pink-500/25 focus:border-pink-500 outline-none"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
@@ -454,13 +454,13 @@ export default function NewJobPage() {
             </div>
 
             {/* Nice to Have Criteria */}
-            <div className="bg-indigo-50/30 border border-indigo-200/70 rounded-2xl p-5 space-y-3">
+            <div className="bg-pink-50/30 border border-pink-200/70 rounded-2xl p-5 space-y-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-xs font-extrabold text-indigo-950 uppercase tracking-wider flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-indigo-500" />
+                <h3 className="text-xs font-extrabold text-pink-950 uppercase tracking-wider flex items-center gap-2">
+                  <span className="w-2.5 h-2.5 rounded-full bg-pink-500" />
                   Deseables · Nice-To-Have
                 </h3>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
+                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-pink-100 text-pink-800">
                   Peso 15%
                 </span>
               </div>
@@ -497,7 +497,7 @@ export default function NewJobPage() {
                     placeholder="Añadir requisito deseable..."
                     value={newNiceToHave}
                     onChange={(e) => setNewNiceToHave(e.target.value)}
-                    className="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-indigo-500/25 focus:border-indigo-500 outline-none"
+                    className="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-pink-500/25 focus:border-pink-500 outline-none"
                     onKeyDown={(e) => {
                       if (e.key === 'Enter') {
                         e.preventDefault();
@@ -508,7 +508,7 @@ export default function NewJobPage() {
                   <button
                     type="button"
                     onClick={handleAddNiceToHave}
-                    className="px-3 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl inline-flex items-center gap-1 transition"
+                    className="px-3 py-2 bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold rounded-xl inline-flex items-center gap-1 transition"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Agregar</span>
@@ -521,7 +521,7 @@ export default function NewJobPage() {
           {/* Experience & Language details */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/90 flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-indigo-600 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-pink-600 flex items-center justify-center shrink-0">
                 <Clock className="w-4 h-4" />
               </div>
               <div className="flex-1">
@@ -543,7 +543,7 @@ export default function NewJobPage() {
                         },
                       })
                     }
-                    className="w-20 px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm font-black text-slate-900 tabular-nums text-center focus:ring-2 focus:ring-indigo-500/25 outline-none"
+                    className="w-20 px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-sm font-black text-slate-900 tabular-nums text-center focus:ring-2 focus:ring-pink-500/25 outline-none"
                   />
                   <span className="text-xs font-medium text-slate-600">años en roles afines</span>
                 </div>
@@ -554,7 +554,7 @@ export default function NewJobPage() {
             </div>
 
             <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200/90 flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-indigo-600 flex items-center justify-center shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-white border border-slate-200 text-pink-600 flex items-center justify-center shrink-0">
                 <Globe className="w-4 h-4" />
               </div>
               <div className="flex-1">
@@ -568,7 +568,7 @@ export default function NewJobPage() {
                         key={i}
                         className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-xs text-slate-700 font-semibold"
                       >
-                        {l.language}: <span className="text-indigo-600">{l.minLevel}</span>
+                        {l.language}: <span className="text-pink-600">{l.minLevel}</span>
                       </span>
                     ))}
                   </div>
@@ -586,7 +586,7 @@ export default function NewJobPage() {
               type="button"
               disabled={saving}
               onClick={handleSaveAndProceed}
-              className="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all disabled:opacity-50 inline-flex items-center gap-2 group"
+              className="px-6 py-3 bg-pink-600 hover:bg-pink-700 text-white rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all disabled:opacity-50 inline-flex items-center gap-2 group"
             >
               {saving ? (
                 <>

@@ -63,9 +63,9 @@ export default function ApplicantTable({
               const money = formatSalaryAmount(applicant.effectiveSalary);
               const context = formatSalaryContext(applicant.effectiveSalary);
               return (
-                <tr key={applicant.id} className={position ? 'bg-indigo-50/35' : 'hover:bg-slate-50'}>
+                <tr key={applicant.id} className={position ? 'bg-pink-50/35' : 'hover:bg-slate-50'}>
                   <td className="px-3 py-2.5 align-top">
-                    <div className="flex w-fit items-center gap-1.5 text-xs font-bold text-indigo-800 tabular-nums">
+                    <div className="flex w-fit items-center gap-1.5 text-xs font-bold text-pink-800 tabular-nums">
                       {showSelectionActions && (
                         <input
                           type="checkbox"
@@ -73,7 +73,7 @@ export default function ApplicantTable({
                           disabled={busy || !applicant.eligibleForTop}
                           aria-label={`Incluir a ${applicant.name} en el Top`}
                           onChange={() => onToggle(applicant.id)}
-                          className="size-4 accent-indigo-600 disabled:cursor-not-allowed"
+                          className="size-4 accent-pink-600 disabled:cursor-not-allowed"
                         />
                       )}
                       {position ? `#${position}` : null}
@@ -121,7 +121,7 @@ export default function ApplicantTable({
                         : `Vincular CV de ${applicant.name}`}
                       disabled={busy}
                       onClick={() => onReview(applicant.id)}
-                      className="rounded text-xs font-bold text-indigo-700 hover:underline"
+                      className="rounded text-xs font-bold text-pink-700 hover:underline"
                     >
                       {showSelectionActions || applicant.documentId ? 'Revisar' : 'Vincular CV'}
                     </button>

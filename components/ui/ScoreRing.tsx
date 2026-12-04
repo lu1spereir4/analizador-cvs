@@ -35,10 +35,10 @@ export default function ScoreRing({
 
   const getColors = () => {
     if (variant === 'indigo') {
-      return { stroke: '#4f46e5', track: '#e0e7ff', text: 'text-indigo-950' };
+      return { stroke: '#be185d', track: '#fce7f3', text: 'text-pink-950' };
     }
     if (variant === 'violet') {
-      return { stroke: '#7c3aed', track: '#ede9fe', text: 'text-violet-950' };
+      return { stroke: '#db2777', track: '#fdf2f8', text: 'text-fuchsia-950' };
     }
     if (variant === 'emerald') {
       return { stroke: '#059669', track: '#d1fae5', text: 'text-emerald-950' };
@@ -47,7 +47,7 @@ export default function ScoreRing({
       return { stroke: '#059669', track: '#d1fae5', text: 'text-emerald-950' };
     }
     if (clamped >= 65) {
-      return { stroke: '#4f46e5', track: '#e0e7ff', text: 'text-indigo-950' };
+      return { stroke: '#be185d', track: '#fce7f3', text: 'text-pink-950' };
     }
     if (clamped >= 45) {
       return { stroke: '#d97706', track: '#fef3c7', text: 'text-amber-950' };

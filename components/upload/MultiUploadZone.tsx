@@ -116,9 +116,9 @@ export default function MultiUploadZone({ jobId, onUploadFinished }: MultiUpload
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <FileUp className="w-4 h-4 text-indigo-600" />
+            <FileUp className="w-4 h-4 text-pink-600" />
             <h2 className="text-sm sm:text-base font-extrabold text-slate-900">
-              Ingesta Masiva de Currículums
+              Cargar CV en lote
             </h2>
           </div>
           <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5 flex-wrap">
@@ -126,7 +126,7 @@ export default function MultiUploadZone({ jobId, onUploadFinished }: MultiUpload
             <span>•</span>
             <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
               <ShieldCheck className="w-3.5 h-3.5" />
-              Deduplicación criptográfica SHA-256
+              Detecta archivos repetidos
             </span>
           </p>
         </div>
@@ -135,17 +135,17 @@ export default function MultiUploadZone({ jobId, onUploadFinished }: MultiUpload
           type="button"
           onClick={handleSeedDemo}
           disabled={seeding || uploading}
-          className="px-3.5 py-2 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 text-xs font-bold rounded-xl transition disabled:opacity-50 inline-flex items-center gap-1.5 self-start sm:self-auto"
+          className="px-3.5 py-2 bg-pink-50 border border-pink-200 hover:bg-pink-100 text-pink-700 text-xs font-bold rounded-xl transition disabled:opacity-50 inline-flex items-center gap-1.5 self-start sm:self-auto"
         >
           {seeding ? (
             <>
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              <span>Generando cohorte...</span>
+              <span>Preparando ejemplos...</span>
             </>
           ) : (
             <>
-              <Zap className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Cargar Cohorte Demo (15 CVs)</span>
+              <Zap className="w-3.5 h-3.5 text-pink-600" />
+              <span>Probar con 15 CV de ejemplo</span>
             </>
           )}
         </button>
@@ -179,8 +179,8 @@ export default function MultiUploadZone({ jobId, onUploadFinished }: MultiUpload
         onClick={() => fileInputRef.current?.click()}
         className={`border-2 border-dashed rounded-2xl p-7 sm:p-9 text-center cursor-pointer transition-all flex flex-col items-center justify-center ${
           dragActive
-            ? 'border-indigo-500 bg-indigo-50/60 scale-[1.005]'
-            : 'border-slate-300/90 hover:border-indigo-400 bg-slate-50/50 hover:bg-indigo-50/20'
+            ? 'border-pink-500 bg-pink-50/60 scale-[1.005]'
+            : 'border-slate-300/90 hover:border-pink-400 bg-slate-50/50 hover:bg-pink-50/20'
         }`}
       >
         <input
@@ -192,12 +192,12 @@ export default function MultiUploadZone({ jobId, onUploadFinished }: MultiUpload
           className="hidden"
         />
 
-        <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 text-indigo-600 flex items-center justify-center mb-3 shadow-sm">
+        <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 text-pink-600 flex items-center justify-center mb-3 shadow-sm">
           <UploadCloud className="w-6 h-6" />
         </div>
 
         <p className="text-sm font-bold text-slate-900">
-          Arrastra tus CVs aquí o <span className="text-indigo-600 underline">explora archivos</span>
+          Arrastra tus CVs aquí o <span className="text-pink-600 underline">explora archivos</span>
         </p>
         <div className="flex flex-wrap items-center justify-center gap-1.5 mt-2.5">
           {['PDF (ATS & Canva)', 'DOCX', 'TXT', 'JPG / PNG (OCR)'].map((fmt) => (
@@ -216,16 +216,16 @@ export default function MultiUploadZone({ jobId, onUploadFinished }: MultiUpload
         <div className="space-y-2.5 bg-slate-50 p-4 rounded-xl border border-slate-200 animate-fade-in">
           <div className="flex items-center justify-between text-xs font-bold text-slate-800">
             <span className="inline-flex items-center gap-2">
-              <Loader2 className="w-3.5 h-3.5 text-indigo-600 animate-spin" />
-              Verificando huella SHA-256 y registrando documentos...
+              <Loader2 className="w-3.5 h-3.5 text-pink-600 animate-spin" />
+              Cargando y revisando archivos...
             </span>
-            <span className="tabular-nums text-indigo-700">
+            <span className="tabular-nums text-pink-700">
               {progress.current} / {progress.total}
             </span>
           </div>
           <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
             <div
-              className="bg-gradient-to-r from-indigo-600 to-violet-600 h-full transition-all duration-200 rounded-full"
+              className="bg-gradient-to-r from-pink-600 to-fuchsia-600 h-full transition-all duration-200 rounded-full"
               style={{
                 width: `${progress.total > 0 ? (progress.current / progress.total) * 100 : 0}%`,
               }}

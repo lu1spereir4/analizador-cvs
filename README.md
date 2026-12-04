@@ -42,7 +42,11 @@ En la pestaña **Preselección**, carga el reporte Excel de postulantes e indica
 
 El tamaño del Top actualiza la selección al instante, ordenada por ajuste al cargo y limitada a las personas cuya renta completa cabe dentro del máximo. Las rentas desconocidas, sobre el tope o expresadas explícitamente en otra base, moneda o período quedan pendientes de revisión. Si cumplen menos personas que las solicitadas, se muestra el número disponible. Los datos de renta omitidos en el reporte se consideran CLP, líquidos y mensuales.
 
-La descarga del **Excel Masisa** guarda el Top actual y conserva su orden, rentas y enlaces a LinkedIn. **Continuar a los CV** guarda la misma selección y permite vincular los archivos descargados individualmente desde Recruiter para analizar ese conjunto. También se puede revisar o corregir la renta de una postulación, conservando el texto original del reporte.
+La descarga del **Excel Masisa** guarda el Top actual y conserva su orden, rentas y enlaces a LinkedIn. **Continuar a los CV** guarda la misma selección y abre la carga en lote. Arrastra los CV o el ZIP exportado desde Recruiter: la aplicación carga los archivos, identifica duplicados e inicia automáticamente el análisis completo del contenido. Los archivos que fallan se pueden reintentar sin volver a cargar los demás.
+
+La IA extrae el nombre del documento durante el análisis original. La app vincula automáticamente las coincidencias únicas con personas del Top vigente cuya renta cumple el tope. Los homónimos, los nombres incompletos y las lecturas de baja confianza quedan en **Revisar vínculo**, donde se puede abrir el documento y el perfil antes de confirmar. El ranking conserva el análisis de todos los CV cargados en el lote, aunque algún archivo corresponda a una persona fuera del Top. La descarga **CV del Top (ZIP)** contiene los archivos vinculados a esa selección y el Excel Masisa.
+
+En LinkedIn Recruiter, **Guardar en PDF** exporta los perfiles seleccionados como un ZIP. Esos perfiles PDF pueden ser distintos de los CV originales adjuntos a las postulaciones. La interfaz incluye la [guía oficial de exportación](https://www.linkedin.com/help/recruiter/answer/a7459505). Admite hasta 200 documentos y 200 MB descomprimidos por lote, 50 MB por CV y 64 MB por ZIP. Los ZIP se abren en el navegador antes de cargar los documentos individualmente al almacenamiento privado.
 
 ## Desarrollo local
 

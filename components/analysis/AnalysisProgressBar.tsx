@@ -185,7 +185,7 @@ export default function AnalysisProgressBar({
           <div
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border ${
               statusData.activelyRunning
-                ? 'bg-indigo-50 text-indigo-600 border-indigo-200'
+                ? 'bg-pink-50 text-pink-600 border-pink-200'
                 : statusData.status === 'completed'
                 ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
                 : statusData.status === 'partial_failure'
@@ -216,7 +216,7 @@ export default function AnalysisProgressBar({
                   : 'Estado de Procesamiento Documental'}
               </h3>
               {statusData.activelyRunning && (
-                <span className="w-2 h-2 rounded-full bg-indigo-500 animate-ping" />
+                <span className="w-2 h-2 rounded-full bg-pink-500 animate-ping" />
               )}
             </div>
             <p className="text-xs text-slate-500 mt-0.5 inline-flex items-center gap-1.5">
@@ -238,7 +238,7 @@ export default function AnalysisProgressBar({
               /{statusData.totalDocuments}
             </span>
           </span>
-          <span className="text-xs text-indigo-600 block font-bold">{percent}% procesado</span>
+          <span className="text-xs text-pink-600 block font-bold">{percent}% procesado</span>
         </div>
       </div>
 
@@ -250,7 +250,7 @@ export default function AnalysisProgressBar({
               ? 'bg-emerald-500'
               : statusData.status === 'partial_failure'
               ? 'bg-amber-500'
-              : 'bg-gradient-to-r from-indigo-600 to-violet-600'
+              : 'bg-gradient-to-r from-pink-600 to-fuchsia-600'
           }`}
           style={{ width: `${percent}%` }}
         />
@@ -265,8 +265,8 @@ export default function AnalysisProgressBar({
           <strong className="text-base font-black">{statusData.completedDocuments}</strong>
         </div>
 
-        <div className="bg-indigo-50/70 text-indigo-900 px-3 py-2 rounded-xl border border-indigo-200/60">
-          <span className="block text-[10px] uppercase font-bold tracking-wider text-indigo-700">
+        <div className="bg-pink-50/70 text-pink-900 px-3 py-2 rounded-xl border border-pink-200/60">
+          <span className="block text-[10px] uppercase font-bold tracking-wider text-pink-700">
             En Curso
           </span>
           <strong className="text-base font-black">{statusData.processingDocuments}</strong>

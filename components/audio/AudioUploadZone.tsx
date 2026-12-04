@@ -91,8 +91,8 @@ export default function AudioUploadZone({ jobId, onUploadComplete }: AudioUpload
         onClick={() => fileInputRef.current?.click()}
         className={`border-2 border-dashed rounded-2xl p-8 text-center cursor-pointer transition-all flex flex-col items-center justify-center gap-3 ${
           isDragging
-            ? 'border-indigo-500 bg-indigo-50/60 scale-[1.005]'
-            : 'border-slate-300/90 hover:border-indigo-400 bg-white hover:bg-indigo-50/20 shadow-soft'
+            ? 'border-pink-500 bg-pink-50/60 scale-[1.005]'
+            : 'border-slate-300/90 hover:border-pink-400 bg-white hover:bg-pink-50/20 shadow-soft'
         }`}
       >
         <input
@@ -105,7 +105,7 @@ export default function AudioUploadZone({ jobId, onUploadComplete }: AudioUpload
           disabled={uploading}
         />
 
-        <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center shadow-sm">
+        <div className="w-12 h-12 rounded-2xl bg-pink-50 border border-pink-100 text-pink-600 flex items-center justify-center shadow-sm">
           {uploading ? (
             <Loader2 className="w-6 h-6 animate-spin" />
           ) : isDragging ? (
@@ -117,7 +117,7 @@ export default function AudioUploadZone({ jobId, onUploadComplete }: AudioUpload
 
         {uploading && uploadProgress ? (
           <div className="space-y-1.5">
-            <p className="text-sm font-bold text-indigo-700 tabular-nums">
+            <p className="text-sm font-bold text-pink-700 tabular-nums">
               Cargando grabación {uploadProgress.current} de {uploadProgress.total}...
             </p>
             {uploadProgress.filename && (
@@ -128,7 +128,7 @@ export default function AudioUploadZone({ jobId, onUploadComplete }: AudioUpload
           <div className="space-y-2">
             <p className="text-sm font-bold text-slate-900">
               Arrastra grabaciones de entrevistas aquí o{' '}
-              <span className="text-indigo-600 underline">selecciona archivos</span>
+              <span className="text-pink-600 underline">selecciona archivos</span>
             </p>
             <div className="flex flex-wrap items-center justify-center gap-1.5">
               {['MP3', 'WAV', 'M4A', 'OGG', 'WebM', 'FLAC'].map((ext) => (

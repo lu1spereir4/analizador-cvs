@@ -26,7 +26,7 @@ const DEFAULT_AXES: [string, string, string, string, string] = [
 ];
 
 const PALETTE = [
-  { stroke: '#4f46e5', fill: 'rgba(79, 70, 229, 0.18)', badge: 'bg-indigo-600' },
+  { stroke: '#be185d', fill: 'rgba(190, 24, 93, 0.14)', badge: 'bg-pink-600' },
   { stroke: '#059669', fill: 'rgba(5, 150, 105, 0.16)', badge: 'bg-emerald-600' },
   { stroke: '#d97706', fill: 'rgba(217, 119, 6, 0.15)', badge: 'bg-amber-500' },
   { stroke: '#e11d48', fill: 'rgba(225, 29, 72, 0.14)', badge: 'bg-rose-600' },
@@ -164,7 +164,7 @@ export default function RadarChartSvg({
                   y={ly + 11}
                   textAnchor={anchor}
                   dominantBaseline="middle"
-                  className="fill-indigo-600 text-[9.5px] font-extrabold tabular-nums"
+                  className="fill-pink-600 text-[9.5px] font-extrabold tabular-nums"
                 >
                   {primaryVal}
                 </text>

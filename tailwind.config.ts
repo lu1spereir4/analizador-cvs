@@ -16,7 +16,7 @@ const config: Config = {
       boxShadow: {
         soft: "0 2px 15px -3px rgba(15, 23, 42, 0.04), 0 4px 6px -4px rgba(15, 23, 42, 0.03)",
         elevated: "0 12px 32px -8px rgba(15, 23, 42, 0.08), 0 4px 12px -4px rgba(15, 23, 42, 0.04)",
-        glow: "0 0 24px -4px rgba(79, 70, 229, 0.28)",
+        glow: "0 0 24px -4px rgba(190, 24, 93, 0.20)",
       },
       animation: {
         "fade-in": "fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards",

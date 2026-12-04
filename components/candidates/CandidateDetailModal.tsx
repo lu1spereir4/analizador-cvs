@@ -200,13 +200,13 @@ export default function CandidateDetailModal({
         );
       case 'estabilidad_trayectoria':
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-100 text-violet-800 border border-violet-200">
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-fuchsia-100 text-fuchsia-800 border border-fuchsia-200">
             Estabilidad / Motivación
           </span>
         );
       default:
         return (
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800 border border-indigo-200">
+          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-800 border border-pink-200">
             Competencia STAR
           </span>
         );
@@ -305,7 +305,7 @@ export default function CandidateDetailModal({
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 animate-fade-in">
       <div className="bg-white rounded-3xl max-w-5xl w-full max-h-[93vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden animate-slide-up">
         {/* Executive Candidate Header */}
-        <div className="px-6 py-5 border-b border-slate-200 bg-gradient-to-r from-slate-50 via-white to-indigo-50/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="px-6 py-5 border-b border-slate-200 bg-gradient-to-r from-slate-50 via-white to-pink-50/40 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-4 min-w-0">
             <div className="relative shrink-0">
               <AvatarInitials
@@ -332,7 +332,7 @@ export default function CandidateDetailModal({
                   {profile.fullName || 'Candidato sin nombre detectado'}
                 </h2>
                 {profile.estimatedSeniority && (
-                  <span className="text-[11px] bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-0.5 rounded-full font-bold">
+                  <span className="text-[11px] bg-pink-50 text-pink-700 border border-pink-200 px-2.5 py-0.5 rounded-full font-bold">
                     {profile.estimatedSeniority}
                   </span>
                 )}
@@ -429,7 +429,7 @@ export default function CandidateDetailModal({
                 onClick={() => setActiveTab(tab.id)}
                 className={`py-3 px-3.5 text-xs font-bold border-b-2 transition inline-flex items-center gap-2 whitespace-nowrap ${
                   isActive
-                    ? 'border-indigo-600 text-indigo-600 bg-white/80'
+                    ? 'border-pink-600 text-pink-600 bg-white/80'
                     : 'border-transparent text-slate-500 hover:text-slate-800'
                 }`}
               >
@@ -479,7 +479,7 @@ export default function CandidateDetailModal({
                       <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         Experiencia Relevante
                       </span>
-                      <strong className="text-2xl font-black text-indigo-700 mt-1 block">
+                      <strong className="text-2xl font-black text-pink-700 mt-1 block">
                         {candidate.relevant_experience} años
                       </strong>
                       <span className="text-[11px] text-slate-500">
@@ -509,7 +509,7 @@ export default function CandidateDetailModal({
                       <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
                         Evaluación Audio STAR
                       </span>
-                      <strong className="text-2xl font-black text-violet-700 mt-1 block">
+                      <strong className="text-2xl font-black text-fuchsia-700 mt-1 block">
                         {linkedAudio?.interview_score !== null &&
                         linkedAudio?.interview_score !== undefined
                           ? `${linkedAudio.interview_score}/100`
@@ -538,14 +538,14 @@ export default function CandidateDetailModal({
               </div>
 
               {/* 360° CV <-> AUDIO INTERVIEW LINK SECTION */}
-              <div className="bg-gradient-to-br from-indigo-50/70 via-white to-violet-50/50 border border-indigo-200/80 rounded-2xl p-5 space-y-3.5 shadow-soft">
+              <div className="bg-gradient-to-br from-pink-50/70 via-white to-fuchsia-50/50 border border-pink-200/80 rounded-2xl p-5 space-y-3.5 shadow-soft">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+                    <div className="w-8 h-8 rounded-xl bg-pink-600 text-white flex items-center justify-center">
                       <Mic className="w-4 h-4" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-indigo-950">
+                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-pink-950">
                         Cruce Integral 360° · CV (60%) + Entrevista Audio STAR (40%)
                       </h4>
                       <p className="text-[11px] text-slate-500">
@@ -556,12 +556,12 @@ export default function CandidateDetailModal({
 
                   {availableAudioInterviews.length > 0 && (
                     <div className="inline-flex items-center gap-1.5">
-                      <Link2 className="w-3.5 h-3.5 text-indigo-500" />
+                      <Link2 className="w-3.5 h-3.5 text-pink-500" />
                       <select
                         disabled={linkingAudio}
                         value={linkedAudio?.id || '__none__'}
                         onChange={(e) => handleLinkAudioChange(e.target.value)}
-                        className="text-xs bg-white border border-indigo-200 rounded-xl px-3 py-1.5 text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500/25"
+                        className="text-xs bg-white border border-pink-200 rounded-xl px-3 py-1.5 text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-pink-500/25"
                       >
                         <option value="__none__">— Vincular entrevista de audio —</option>
                         {linkedAudio && (
@@ -583,7 +583,7 @@ export default function CandidateDetailModal({
                 {linkedAudio ? (
                   <div className="space-y-3">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs tabular-nums">
-                      <div className="bg-white border border-indigo-100 rounded-xl p-3">
+                      <div className="bg-white border border-pink-100 rounded-xl p-3">
                         <span className="text-[10px] text-slate-400 uppercase font-bold block">
                           Ponderación Curricular (60%)
                         </span>
@@ -591,16 +591,16 @@ export default function CandidateDetailModal({
                           {candidate.score} / 100
                         </strong>
                       </div>
-                      <div className="bg-white border border-indigo-100 rounded-xl p-3">
+                      <div className="bg-white border border-pink-100 rounded-xl p-3">
                         <span className="text-[10px] text-slate-400 uppercase font-bold block">
                           Desempeño Entrevista STAR (40%)
                         </span>
-                        <strong className="text-lg font-black text-indigo-700">
+                        <strong className="text-lg font-black text-pink-700">
                           {linkedAudio.interview_score ?? 'En cola'} / 100
                         </strong>
                       </div>
-                      <div className="bg-indigo-600 text-white rounded-xl p-3 shadow-sm">
-                        <span className="text-[10px] text-indigo-200 uppercase font-bold block">
+                      <div className="bg-pink-600 text-white rounded-xl p-3 shadow-sm">
+                        <span className="text-[10px] text-pink-200 uppercase font-bold block">
                           Score Consolidado 360°
                         </span>
                         <strong className="text-lg font-black">
@@ -617,13 +617,13 @@ export default function CandidateDetailModal({
                     )}
 
                     {linkedAudio.resumen_ejecutivo && (
-                      <p className="text-xs text-slate-700 bg-white p-3.5 rounded-xl border border-indigo-100 leading-relaxed">
+                      <p className="text-xs text-slate-700 bg-white p-3.5 rounded-xl border border-pink-100 leading-relaxed">
                         {linkedAudio.resumen_ejecutivo}
                       </p>
                     )}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-500 bg-white/80 p-3 rounded-xl border border-indigo-100/80">
+                  <p className="text-xs text-slate-500 bg-white/80 p-3 rounded-xl border border-pink-100/80">
                     Este candidato aún no posee una grabación de entrevista asociada. Al subir su
                     audio en la pestaña <strong>Entrevistas Audio & Pauta STAR</strong>, el sistema
                     vinculará su nombre automáticamente y calculará su Score 360°.
@@ -736,7 +736,7 @@ export default function CandidateDetailModal({
                               className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                                 meta.isMustHave
                                   ? 'bg-rose-50 text-rose-700 border-rose-200'
-                                  : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                                  : 'bg-pink-50 text-pink-700 border-pink-200'
                               }`}
                             >
                               {meta.isMustHave ? 'Must-Have' : 'Deseable'}
@@ -747,7 +747,7 @@ export default function CandidateDetailModal({
 
                         {item.evidence && item.evidence.length > 0 && (
                           <div className="text-xs bg-white p-3 rounded-xl border border-slate-200/90 font-mono text-slate-700 leading-relaxed">
-                            <span className="text-[10px] font-sans font-extrabold uppercase tracking-wider text-indigo-600 block mb-1">
+                            <span className="text-[10px] font-sans font-extrabold uppercase tracking-wider text-pink-600 block mb-1">
                               Cita Documental:
                             </span>
                             &ldquo;{item.evidence.join(' • ')}&rdquo;
@@ -772,9 +772,9 @@ export default function CandidateDetailModal({
           {/* TAB 3: AI INTERVIEW GUIDE */}
           {activeTab === 'guide' && (
             <div className="space-y-4 animate-fade-in">
-              <div className="bg-indigo-50/60 border border-indigo-200/80 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="bg-pink-50/60 border border-pink-200/80 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 mb-1">
+                  <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-pink-700 mb-1">
                     <Sparkles className="w-3.5 h-3.5" />
                     <span>
                       Pauta Personalizada ({activeGuide.mode === 'ai' ? 'Generada con IA' : 'Base Determinista'})
@@ -809,7 +809,7 @@ export default function CandidateDetailModal({
                     type="button"
                     disabled={generatingGuide}
                     onClick={handleGenerateAIGuide}
-                    className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 shadow-sm"
+                    className="px-4 py-2 bg-pink-600 hover:bg-pink-700 disabled:bg-pink-300 text-white rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 shadow-sm"
                   >
                     {generatingGuide ? (
                       <>
@@ -954,7 +954,7 @@ export default function CandidateDetailModal({
                                 Rotación &lt; 1 año
                               </span>
                             ) : item.isCurrent ? (
-                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">
+                              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-pink-100 text-pink-800">
                                 Rol Actual
                               </span>
                             ) : item.years >= 4 ? (
@@ -1011,7 +1011,7 @@ export default function CandidateDetailModal({
             </button>
 
             {reanalyzeMsg && (
-              <span className="text-indigo-600 font-bold">{reanalyzeMsg}</span>
+              <span className="text-pink-600 font-bold">{reanalyzeMsg}</span>
             )}
           </div>
 

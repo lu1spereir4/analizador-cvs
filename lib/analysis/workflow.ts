@@ -197,13 +197,20 @@ export async function executeJobAnalysis(jobId: string, documentIds?: readonly s
           aiResponse.candidate.firstName,
           aiResponse.candidate.lastName
         );
+        const needsManualReview = preparedDoc.needsReview || aiResponse.document.needsManualReview || nameResult.needsNameReview;
 
         // 7. Save candidate analysis
         await upsertCandidateAnalysis({
           document_id: doc.id,
           job_id: jobId,
           candidate_profile: aiResponse.candidate,
-          criterion_evaluation: aiResponse.evaluation,
+          criterion_evaluation: {
+            ...aiResponse.evaluation,
+            documentMeta: {
+              extractionConfidence: aiResponse.document.extractionConfidence,
+              needsManualReview,
+            },
+          },
           score: computedScore.totalScore,
           must_have_coverage: computedScore.mustHaveCoverage,
           relevant_experience: computedScore.relevantExperienceYears,
@@ -216,10 +223,7 @@ export async function executeJobAnalysis(jobId: string, documentIds?: readonly s
         });
 
         // 8. Update document status
-        const finalStatus =
-          preparedDoc.needsReview || aiResponse.document.needsManualReview || nameResult.needsNameReview
-            ? 'needs_review'
-            : 'completed';
+        const finalStatus = needsManualReview ? 'needs_review' : 'completed';
 
         await updateDocument(doc.id, {
           status: finalStatus,

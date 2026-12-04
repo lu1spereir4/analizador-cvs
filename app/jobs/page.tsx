@@ -113,8 +113,8 @@ export default function JobsPage() {
         );
       case 'processing':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/80">
-            <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-ping" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-pink-50 text-pink-700 border border-pink-200/80">
+            <span className="w-1.5 h-1.5 rounded-full bg-pink-500 animate-ping" />
             Procesando
           </span>
         );
@@ -147,7 +147,7 @@ export default function JobsPage() {
       {/* Executive Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 mb-1">
+          <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-pink-600 mb-1">
             <Sparkles className="w-3.5 h-3.5" />
             <span>Panel de Control de Talento</span>
           </div>
@@ -162,7 +162,7 @@ export default function JobsPage() {
 
         <Link
           href="/jobs/new"
-          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl text-sm font-bold shadow-sm hover:shadow-md transition-all shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-slate-900 hover:bg-pink-600 text-white rounded-xl text-sm font-bold shadow-sm hover:shadow-md transition-all shrink-0"
         >
           <Plus className="w-4 h-4" strokeWidth={2.5} />
           <span>Crear Nueva Vacante</span>
@@ -184,7 +184,7 @@ export default function JobsPage() {
                 {metrics.completedJobs} con ranking cerrado
               </span>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-pink-50 text-pink-600 border border-pink-100 flex items-center justify-center">
               <Briefcase className="w-5 h-5" />
             </div>
           </div>
@@ -211,7 +211,7 @@ export default function JobsPage() {
               <span className="text-xs font-semibold text-slate-500 block">
                 Perfiles Evaluados IA
               </span>
-              <strong className="text-2xl sm:text-3xl font-black text-indigo-600 tabular-nums mt-1 block">
+              <strong className="text-2xl sm:text-3xl font-black text-pink-600 tabular-nums mt-1 block">
                 {metrics.completedDocs}
               </strong>
               <span className="text-[11px] text-emerald-600 font-semibold mt-0.5 block">
@@ -235,7 +235,7 @@ export default function JobsPage() {
                 CV + Audio STAR + PDF
               </span>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 border border-violet-100 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-fuchsia-50 text-fuchsia-600 border border-fuchsia-100 flex items-center justify-center">
               <Activity className="w-5 h-5" />
             </div>
           </div>
@@ -296,7 +296,7 @@ export default function JobsPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filtrar vacante por título o skill..."
-              className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white transition"
+              className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 focus:bg-white transition"
             />
             {searchQuery && (
               <button
@@ -337,7 +337,7 @@ export default function JobsPage() {
         </div>
       ) : jobs.length === 0 ? (
         <div className="bg-white border border-slate-200/90 rounded-3xl p-12 text-center max-w-xl mx-auto shadow-soft">
-          <div className="w-14 h-14 bg-gradient-to-br from-indigo-50 to-violet-50 border border-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-sm">
+          <div className="w-14 h-14 bg-gradient-to-br from-pink-50 to-fuchsia-50 border border-pink-100 text-pink-600 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-sm">
             <Briefcase className="w-7 h-7" />
           </div>
           <h2 className="text-xl font-extrabold text-slate-900 mb-2">
@@ -349,7 +349,7 @@ export default function JobsPage() {
           </p>
           <Link
             href="/jobs/new"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold hover:bg-indigo-700 shadow-sm transition"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-pink-600 text-white rounded-xl text-sm font-bold hover:bg-pink-700 shadow-sm transition"
           >
             <Plus className="w-4 h-4" strokeWidth={2.5} />
             <span>Crear primera vacante</span>
@@ -370,13 +370,13 @@ export default function JobsPage() {
             return (
               <div
                 key={job.id}
-                className="group bg-white border border-slate-200/90 hover:border-indigo-300 rounded-2xl p-6 shadow-soft hover:shadow-elevated transition-all duration-200 flex flex-col justify-between"
+                className="group bg-white border border-slate-200/90 hover:border-pink-300 rounded-2xl p-6 shadow-soft hover:shadow-elevated transition-all duration-200 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3 mb-2.5">
                     <Link
                       href={`/jobs/${job.id}`}
-                      className="text-base font-extrabold text-slate-900 group-hover:text-indigo-600 transition line-clamp-1"
+                      className="text-base font-extrabold text-slate-900 group-hover:text-pink-600 transition line-clamp-1"
                     >
                       {job.title}
                     </Link>
@@ -397,9 +397,9 @@ export default function JobsPage() {
                         CVs: <strong className="text-slate-900 tabular-nums">{job.totalDocuments}</strong>
                       </span>
                       <span className="inline-flex items-center gap-1.5 text-slate-600 font-medium">
-                        <Sparkles className="w-3.5 h-3.5 text-indigo-500" />
+                        <Sparkles className="w-3.5 h-3.5 text-pink-500" />
                         Evaluados:{' '}
-                        <strong className="text-indigo-600 tabular-nums">
+                        <strong className="text-pink-600 tabular-nums">
                           {job.completedDocuments}
                         </strong>
                       </span>
@@ -408,7 +408,7 @@ export default function JobsPage() {
                     <div className="w-full h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all duration-500 ${
-                          pct === 100 ? 'bg-emerald-500' : 'bg-indigo-600'
+                          pct === 100 ? 'bg-emerald-500' : 'bg-pink-600'
                         }`}
                         style={{ width: `${pct}%` }}
                       />
@@ -443,7 +443,7 @@ export default function JobsPage() {
                       </button>
                       <Link
                         href={`/jobs/${job.id}`}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 group-hover:bg-indigo-600 text-indigo-700 group-hover:text-white font-bold transition"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-pink-50 group-hover:bg-pink-600 text-pink-700 group-hover:text-white font-bold transition"
                       >
                         <span>Abrir proceso</span>
                         <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />

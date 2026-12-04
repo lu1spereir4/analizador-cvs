@@ -202,7 +202,7 @@ export default function ApplicantReviewDialog({
             type="button"
             aria-pressed={tab === option}
             onClick={() => setTab(option)}
-            className={`rounded-md px-3 py-2 text-xs font-semibold focus-visible:outline focus-visible:outline-indigo-600 ${tab === option ? 'bg-indigo-50 text-indigo-800' : 'text-slate-600 hover:bg-slate-100'}`}
+            className={`rounded-md px-3 py-2 text-xs font-semibold focus-visible:outline focus-visible:outline-pink-600 ${tab === option ? 'bg-pink-50 text-pink-800' : 'text-slate-600 hover:bg-slate-100'}`}
           >
             {option === 'profile' ? 'Perfil y CV' : 'Evidencia adicional'}
           </button>
@@ -257,7 +257,7 @@ export default function ApplicantReviewDialog({
               </p>
               {applicant.salary.raw && <p className="break-words text-xs text-slate-600">Respuesta original · {applicant.salary.raw}</p>}
               <details>
-                <summary className="cursor-pointer text-xs font-bold text-indigo-700">Confirmar o corregir renta</summary>
+                <summary className="cursor-pointer text-xs font-bold text-pink-700">Confirmar o corregir renta</summary>
                 <form onSubmit={(event) => { event.preventDefault(); void saveSalary(); }} className="mt-3 space-y-3">
                   <label className={labelClass + ' max-w-xs'}>
                     Renta confirmada líquida mensual (CLP)
@@ -289,7 +289,7 @@ export default function ApplicantReviewDialog({
               ) : approved ? (
                 <>
                   <div className="flex flex-wrap items-center gap-2">
-                    <label className={`${primaryButtonClass} ${busy ? 'pointer-events-none opacity-45' : 'cursor-pointer'} focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-indigo-600`}>
+                    <label className={`${primaryButtonClass} ${busy ? 'pointer-events-none opacity-45' : 'cursor-pointer'} focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pink-600`}>
                       <FileUp size={15} strokeWidth={1.75} aria-hidden="true" />
                       Cargar CV de {applicant.name}
                       <input
@@ -362,7 +362,7 @@ export default function ApplicantReviewDialog({
                     onChange={(event) => setEvidence({ ...evidence, text: event.target.value })} />
                 </label>
                 <label className="flex items-start gap-2 text-sm text-slate-700 sm:col-span-2">
-                  <input type="checkbox" required checked={evidence.authorized} className="mt-0.5 accent-indigo-600"
+                  <input type="checkbox" required checked={evidence.authorized} className="mt-0.5 accent-pink-600"
                     onChange={(event) => setEvidence({ ...evidence, authorized: event.target.checked })} />
                   Tengo autorización para usar este contenido en la revisión de la postulación.
                 </label>
@@ -384,7 +384,7 @@ export default function ApplicantReviewDialog({
                         {sourceLabels[review.sourceType]} · {review.sourceDate} · {review.mode === 'ai' ? 'Asistencia IA' : 'Cruce por criterios'}
                       </p>
                       {href && <a href={href} target="_blank" rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:underline">
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-pink-700 hover:underline">
                         Abrir fuente <ExternalLink size={12} strokeWidth={1.75} aria-hidden="true" />
                       </a>}
                       {review.findings.length > 0 && <ul className="space-y-1 text-sm text-slate-700">

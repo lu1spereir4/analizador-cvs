@@ -80,12 +80,19 @@ export async function POST(req: NextRequest, context: RouteContext) {
       aiResponse.candidate.firstName,
       aiResponse.candidate.lastName
     );
+    const needsManualReview = preparedDoc.needsReview || aiResponse.document.needsManualReview || nameResult.needsNameReview;
 
     await upsertCandidateAnalysis({
       document_id: doc.id,
       job_id: jobId,
       candidate_profile: aiResponse.candidate,
-      criterion_evaluation: aiResponse.evaluation,
+      criterion_evaluation: {
+        ...aiResponse.evaluation,
+        documentMeta: {
+          extractionConfidence: aiResponse.document.extractionConfidence,
+          needsManualReview,
+        },
+      },
       score: computedScore.totalScore,
       must_have_coverage: computedScore.mustHaveCoverage,
       relevant_experience: computedScore.relevantExperienceYears,
@@ -97,10 +104,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
       scoring_version: SCORING_VERSION,
     });
 
-    const finalStatus =
-      preparedDoc.needsReview || aiResponse.document.needsManualReview || nameResult.needsNameReview
-        ? 'needs_review'
-        : 'completed';
+    const finalStatus = needsManualReview ? 'needs_review' : 'completed';
 
     await updateDocument(doc.id, {
       status: finalStatus,
@@ -127,9 +131,10 @@ export async function POST(req: NextRequest, context: RouteContext) {
 
     // Reconcile latest analysis run counters & status
     const latestRun = await getLatestAnalysisRun(jobId);
-    if (latestRun && latestRun.status !== 'processing') {
+    const scopedIds = latestRun?.document_ids ? new Set(latestRun.document_ids) : null;
+    if (latestRun && latestRun.status !== 'processing' && (!scopedIds || scopedIds.has(doc.id))) {
       const updatedDocs = await listDocumentsByJob(jobId);
-      const nonDups = updatedDocs.filter((d) => d.status !== 'duplicate');
+      const nonDups = updatedDocs.filter((d) => d.status !== 'duplicate' && (!scopedIds || scopedIds.has(d.id)));
       const completedCount = nonDups.filter(
         (d) => d.status === 'completed' || d.status === 'needs_review'
       ).length;

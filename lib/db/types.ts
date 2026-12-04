@@ -174,6 +174,7 @@ export interface CandidateEvaluationResult {
   gaps: string[];
   notEvidenced: string[];
   interviewGuide?: CandidateInterviewGuide | null;
+  documentMeta?: Pick<CandidateDocumentMeta, 'extractionConfidence' | 'needsManualReview'>;
 }
 
 export interface CandidateDocumentMeta {

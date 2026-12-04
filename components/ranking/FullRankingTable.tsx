@@ -142,9 +142,9 @@ export default function FullRankingTable({
       return <ArrowUpDown className="w-3 h-3 text-slate-300 group-hover:text-slate-500" />;
     }
     return sortAsc ? (
-      <ArrowUp className="w-3 h-3 text-indigo-600" />
+      <ArrowUp className="w-3 h-3 text-pink-600" />
     ) : (
-      <ArrowDown className="w-3 h-3 text-indigo-600" />
+      <ArrowDown className="w-3 h-3 text-pink-600" />
     );
   };
 
@@ -170,7 +170,7 @@ export default function FullRankingTable({
               placeholder="Buscar por nombre, cargo, skill o archivo..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 focus:bg-white outline-none transition"
+              className="w-full pl-9 pr-8 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:ring-2 focus:ring-pink-500/20 focus:border-pink-500 focus:bg-white outline-none transition"
             />
             {searchTerm && (
               <button
@@ -306,7 +306,7 @@ export default function FullRankingTable({
                     key={candidate.id}
                     onClick={() => onSelectCandidate(candidate)}
                     className={`cursor-pointer transition-colors ${
-                      isSelected ? 'bg-indigo-50/75' : 'hover:bg-slate-50/90'
+                      isSelected ? 'bg-pink-50/75' : 'hover:bg-slate-50/90'
                     }`}
                   >
                     {onToggleCompare && (
@@ -321,7 +321,7 @@ export default function FullRankingTable({
                           type="checkbox"
                           checked={isSelected}
                           onChange={() => {}}
-                          className="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer"
+                          className="w-4 h-4 rounded border-slate-300 text-pink-600 focus:ring-pink-500 cursor-pointer"
                         />
                       </td>
                     )}
@@ -332,7 +332,7 @@ export default function FullRankingTable({
                           candidate.rank === 1
                             ? 'bg-amber-400 text-amber-950'
                             : isTop
-                            ? 'bg-indigo-100 text-indigo-800'
+                            ? 'bg-pink-100 text-pink-800'
                             : 'bg-slate-100 text-slate-500'
                         }`}
                       >
@@ -376,8 +376,8 @@ export default function FullRankingTable({
 
                     <td className="py-3 px-3">
                       {combinedScore !== null ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200/80 text-indigo-800 text-[11px] font-extrabold">
-                          <Mic className="w-3 h-3 text-indigo-600" />
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-pink-50 border border-pink-200/80 text-pink-800 text-[11px] font-extrabold">
+                          <Mic className="w-3 h-3 text-pink-600" />
                           {combinedScore}
                         </span>
                       ) : (
@@ -449,7 +449,7 @@ export default function FullRankingTable({
                             e.stopPropagation();
                             onSelectCandidate(candidate);
                           }}
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-indigo-600 text-slate-700 hover:text-white rounded-lg text-[11px] font-bold transition"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-pink-600 text-slate-700 hover:text-white rounded-lg text-[11px] font-bold transition"
                         >
                           <Eye className="w-3 h-3" />
                           <span>Ficha</span>

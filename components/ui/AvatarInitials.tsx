@@ -10,10 +10,10 @@ interface AvatarInitialsProps {
 }
 
 const AVATAR_STYLES = [
-  'bg-indigo-100 text-indigo-700 border-indigo-200',
+  'bg-pink-100 text-pink-700 border-pink-200',
   'bg-emerald-100 text-emerald-700 border-emerald-200',
   'bg-sky-100 text-sky-700 border-sky-200',
-  'bg-violet-100 text-violet-700 border-violet-200',
+  'bg-fuchsia-100 text-fuchsia-700 border-fuchsia-200',
   'bg-teal-100 text-teal-700 border-teal-200',
   'bg-amber-100 text-amber-800 border-amber-200',
 ];

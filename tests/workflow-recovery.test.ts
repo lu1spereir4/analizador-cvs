@@ -226,6 +226,12 @@ describe('Workflow Recovery & Stale Analysis Invalidation', () => {
 
     expect(db.createAnalysisRun).toHaveBeenCalledWith('shortlist-job', 1, ['selected-cv']);
     expect(storage.getFileBuffer).toHaveBeenCalledExactlyOnceWith('selected.pdf');
+    expect(ai.analyzeCandidateDocument).toHaveBeenCalledTimes(1);
+    expect(db.upsertCandidateAnalysis).toHaveBeenCalledWith(expect.objectContaining({
+      criterion_evaluation: expect.objectContaining({
+        documentMeta: { extractionConfidence: 0.95, needsManualReview: false },
+      }),
+    }));
     expect(db.updateDocument).not.toHaveBeenCalledWith('outside-cv', expect.anything());
     expect(db.updateAnalysisRun).toHaveBeenLastCalledWith('shortlist-run', expect.objectContaining({
       status: 'completed', processed_documents: 1,

@@ -244,7 +244,7 @@ export default function JobDetailPage({ params }: PageProps) {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-2 font-medium">
-              <Link href="/jobs" className="hover:text-indigo-600 transition">
+              <Link href="/jobs" className="hover:text-pink-600 transition">
                 Procesos
               </Link>
               <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
@@ -257,7 +257,7 @@ export default function JobDetailPage({ params }: PageProps) {
               <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
                 {job?.title}
               </h1>
-              <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80 tabular-nums">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-pink-50 text-pink-700 border border-pink-200/80 tabular-nums">
                 <Users className="w-3.5 h-3.5" />
                 {candidates.length} evaluados
               </span>
@@ -286,7 +286,7 @@ export default function JobDetailPage({ params }: PageProps) {
             {activeTab === 'cvs' && candidates.length >= 2 && (
               <button
                 onClick={handleCompareTop3}
-                className="px-3.5 py-2.5 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5"
+                className="px-3.5 py-2.5 bg-pink-50 border border-pink-200 hover:bg-pink-100 text-pink-700 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5"
                 title="Comparar cara a cara los 3 mejores finalistas"
               >
                 <Scale className="w-3.5 h-3.5" />
@@ -297,7 +297,7 @@ export default function JobDetailPage({ params }: PageProps) {
             {activeTab === 'cvs' && <button
               onClick={handleStartAnalysis}
               disabled={startingAnalysis}
-              className="px-4 py-2.5 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl text-xs font-bold shadow-sm hover:shadow-md transition-all disabled:opacity-50 inline-flex items-center gap-2"
+              className="px-4 py-2.5 bg-slate-900 hover:bg-pink-600 text-white rounded-xl text-xs font-bold shadow-sm hover:shadow-md transition-all disabled:opacity-50 inline-flex items-center gap-2"
             >
               {startingAnalysis ? (
                 <>
@@ -328,7 +328,7 @@ export default function JobDetailPage({ params }: PageProps) {
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Filter className="w-3.5 h-3.5 text-indigo-600" />
+              <Filter className="w-3.5 h-3.5 text-pink-600" />
               <span>Preselección</span>
             </button>
 
@@ -345,7 +345,7 @@ export default function JobDetailPage({ params }: PageProps) {
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Users className="w-3.5 h-3.5 text-indigo-600" />
+              <Users className="w-3.5 h-3.5 text-pink-600" />
               <span>CV y ranking 360°</span>
               <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] tabular-nums">
                 {candidates.length}
@@ -394,7 +394,7 @@ export default function JobDetailPage({ params }: PageProps) {
               </a>
               <a
                 href={`/api/jobs/${jobId}/export/zip?limit=${topCount}`}
-                className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-200 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5"
+                className="px-3 py-1.5 bg-pink-50 hover:bg-pink-600 text-pink-700 hover:text-white border border-pink-200 rounded-lg text-xs font-bold transition inline-flex items-center gap-1.5"
                 title="Descargar carpeta ZIP con los CVs renombrados del Top"
               >
                 <FolderArchive className="w-3.5 h-3.5" />
@@ -457,7 +457,7 @@ export default function JobDetailPage({ params }: PageProps) {
                   </strong>
                   <span className="text-xs text-slate-400 font-semibold">/ 100 pts</span>
                 </div>
-                <p className="text-xs font-bold text-indigo-600 group-hover:underline truncate mt-1">
+                <p className="text-xs font-bold text-pink-600 group-hover:underline truncate mt-1">
                   {analytics.leader.candidate_profile?.fullName || 'Ver perfil líder'}
                 </p>
               </div>
@@ -465,10 +465,10 @@ export default function JobDetailPage({ params }: PageProps) {
               <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-soft">
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1">
                   <span>Promedio Top Finalistas</span>
-                  <BarChart3 className="w-4 h-4 text-indigo-500" />
+                  <BarChart3 className="w-4 h-4 text-pink-500" />
                 </div>
                 <div className="flex items-baseline gap-2">
-                  <strong className="text-2xl font-black text-indigo-600 tabular-nums">
+                  <strong className="text-2xl font-black text-pink-600 tabular-nums">
                     {analytics.avgTopScore}
                   </strong>
                   <span className="text-xs text-slate-400 font-semibold">pts promedio</span>
@@ -494,7 +494,7 @@ export default function JobDetailPage({ params }: PageProps) {
                   )}
                   {analytics.tierMid > 0 && (
                     <div
-                      className="bg-indigo-500 h-full"
+                      className="bg-pink-500 h-full"
                       style={{ width: `${(analytics.tierMid / candidates.length) * 100}%` }}
                       title={`Sólidos (60–79): ${analytics.tierMid}`}
                     />
@@ -509,14 +509,14 @@ export default function JobDetailPage({ params }: PageProps) {
                 </div>
                 <div className="flex items-center justify-between text-[11px] text-slate-500 mt-2 tabular-nums">
                   <span className="text-emerald-700 font-bold">≥80: {analytics.tierHigh}</span>
-                  <span className="text-indigo-700 font-bold">60-79: {analytics.tierMid}</span>
+                  <span className="text-pink-700 font-bold">60-79: {analytics.tierMid}</span>
                   <span className="text-amber-700 font-semibold">&lt;60: {analytics.tierLow}</span>
                 </div>
               </div>
 
               <div
                 onClick={() => setActiveTab('audio')}
-                className="bg-white border border-slate-200/90 hover:border-indigo-300 rounded-2xl p-4 shadow-soft cursor-pointer transition group"
+                className="bg-white border border-slate-200/90 hover:border-pink-300 rounded-2xl p-4 shadow-soft cursor-pointer transition group"
               >
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-500 mb-1">
                   <span>Evaluación Integral 360°</span>
@@ -528,7 +528,7 @@ export default function JobDetailPage({ params }: PageProps) {
                   </strong>
                   <span className="text-xs text-slate-400 font-semibold">con audio vinculado</span>
                 </div>
-                <p className="text-xs font-semibold text-indigo-600 group-hover:underline mt-1">
+                <p className="text-xs font-semibold text-pink-600 group-hover:underline mt-1">
                   Gestionar audios STAR →
                 </p>
               </div>
@@ -540,7 +540,7 @@ export default function JobDetailPage({ params }: PageProps) {
             <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-soft text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5 flex-wrap">
-                  <span className="w-2 h-2 rounded-full bg-indigo-600" />
+                  <span className="w-2 h-2 rounded-full bg-pink-600" />
                   <strong className="text-slate-900 font-extrabold uppercase tracking-wider text-[11px]">
                     Matriz de Criterios Activa
                   </strong>
@@ -548,7 +548,7 @@ export default function JobDetailPage({ params }: PageProps) {
                     <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200/80 font-bold">
                       {profile.mustHave.length} Must-Have
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200/80 font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-pink-50 text-pink-700 border border-pink-200/80 font-bold">
                       {profile.niceToHave.length} Deseables
                     </span>
                     <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-semibold">
@@ -558,7 +558,7 @@ export default function JobDetailPage({ params }: PageProps) {
                 </div>
                 <button
                   onClick={() => setShowProfileDetails(!showProfileDetails)}
-                  className="inline-flex items-center gap-1 text-indigo-600 hover:text-indigo-800 font-bold"
+                  className="inline-flex items-center gap-1 text-pink-600 hover:text-pink-800 font-bold"
                 >
                   <span>{showProfileDetails ? 'Ocultar matriz' : 'Inspeccionar criterios'}</span>
                   {showProfileDetails ? (
@@ -585,8 +585,8 @@ export default function JobDetailPage({ params }: PageProps) {
                     </ul>
                   </div>
 
-                  <div className="bg-indigo-50/40 border border-indigo-100 rounded-xl p-3.5">
-                    <span className="font-extrabold text-indigo-800 uppercase tracking-wider text-[11px] block mb-2">
+                  <div className="bg-pink-50/40 border border-pink-100 rounded-xl p-3.5">
+                    <span className="font-extrabold text-pink-800 uppercase tracking-wider text-[11px] block mb-2">
                       Requisitos Deseables (Nice-To-Have)
                     </span>
                     <ul className="space-y-1.5">
@@ -650,7 +650,7 @@ export default function JobDetailPage({ params }: PageProps) {
           <div className="flex justify-end">
             <button
               onClick={handleRetryFailed}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-indigo-600 transition"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-pink-600 transition"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Reintentar documentos con fallo de procesamiento</span>
@@ -663,7 +663,7 @@ export default function JobDetailPage({ params }: PageProps) {
       {compareIds.length > 0 && activeTab === 'cvs' && (
         <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 bg-slate-950/95 backdrop-blur-md text-white px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-800 flex flex-wrap items-center gap-4 max-w-4xl w-[94vw] justify-between animate-slide-up">
           <div className="flex items-center gap-2 flex-wrap text-xs">
-            <span className="inline-flex items-center gap-1.5 font-extrabold text-indigo-300 mr-1">
+            <span className="inline-flex items-center gap-1.5 font-extrabold text-pink-300 mr-1">
               <Scale className="w-4 h-4" />
               <span>Comparador ({comparedCandidates.length}/4):</span>
             </span>
@@ -672,7 +672,7 @@ export default function JobDetailPage({ params }: PageProps) {
                 key={cand.id}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-800/90 border border-slate-700 text-[11px] font-semibold"
               >
-                <span className="text-indigo-300 font-bold">#{cand.rank}</span>
+                <span className="text-pink-300 font-bold">#{cand.rank}</span>
                 <span className="truncate max-w-[130px]">
                   {cand.candidate_profile?.fullName || 'Candidato'}
                 </span>
@@ -696,7 +696,7 @@ export default function JobDetailPage({ params }: PageProps) {
             <button
               disabled={comparedCandidates.length < 2}
               onClick={() => setShowComparisonModal(true)}
-              className="px-4 py-2 bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-xl text-xs font-extrabold transition shadow-sm"
+              className="px-4 py-2 bg-pink-600 hover:bg-pink-500 disabled:bg-slate-800 disabled:text-slate-500 text-white rounded-xl text-xs font-extrabold transition shadow-sm"
             >
               {comparedCandidates.length < 2
                 ? 'Selecciona al menos 2'

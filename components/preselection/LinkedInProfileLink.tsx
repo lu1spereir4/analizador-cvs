@@ -25,7 +25,7 @@ export default function LinkedInProfileLink({
       target="_blank"
       rel="noopener noreferrer"
       onClick={(event) => event.stopPropagation()}
-      className={`inline-flex items-center gap-1.5 rounded-sm text-xs font-semibold text-indigo-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-sm text-xs font-semibold text-pink-700 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-500 ${className}`}
     >
       Abrir LinkedIn
       <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />

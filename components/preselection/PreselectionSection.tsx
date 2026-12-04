@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
-  ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, Download, FileSpreadsheet,
+  ArrowLeft, ArrowRight, Check, ChevronDown, ChevronUp, Download, ExternalLink, FileSpreadsheet,
   FolderArchive, Loader2, Play, RefreshCw, Search,
 } from 'lucide-react';
 import { suggestTopIds } from '@/lib/preselection/evaluation';
@@ -14,6 +14,7 @@ import {
 } from '@/lib/preselection/types';
 import ApplicantReviewDialog from './ApplicantReviewDialog';
 import ApplicantTable from './ApplicantTable';
+import CvBatchSection from './CvBatchSection';
 import { jsonRequest, preselectionRequest } from './client';
 import {
   buttonClass, formatClpAmount, inputClass, labelClass, monthlyNetClp, panelClass,
@@ -62,9 +63,12 @@ function getDraft(key: string, view: PreselectionView): Draft | null {
     if (!value) return null;
     const draft = JSON.parse(value) as Partial<Draft>;
     const count = draft.topCount;
-    if (draft.version !== view.version || count === undefined || !validTopCount(count) || !Array.isArray(draft.ids) ||
+    if (count === undefined || !validTopCount(count) || !Array.isArray(draft.ids) ||
       draft.ids.length > count || new Set(draft.ids).size !== draft.ids.length ||
       eligibleIds(view, draft.ids).length !== draft.ids.length) return null;
+    const restoresSavedTop = draft.step === 3 && count === view.settings.topCount &&
+      draft.ids.length === view.selectedIds.length && draft.ids.every((id, index) => id === view.selectedIds[index]);
+    if (draft.version !== view.version && !restoresSavedTop) return null;
     return { version: view.version, topCount: count, ids: draft.ids, step: draft.step === 3 ? 3 : 2 };
   } catch {
     return null;
@@ -75,6 +79,18 @@ function searchable(value: string) {
   return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 }
 
+function recruiterJobUrl(value: string | null | undefined) {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && !url.username && !url.password && !url.port &&
+      /^(?:[a-z0-9-]+\.)?linkedin\.com$/i.test(url.hostname) &&
+      /^\/(?:jobs\/view\/[^/]+|talent\/[^/]+)/i.test(url.pathname) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function PreselectionSection({ jobId, topCount, onOpenCvAnalysis }: Props) {
   const base = '/api/jobs/' + jobId + '/preselection';
   const draftKey = 'talentrank:preselection:' + jobId;
@@ -82,6 +98,7 @@ export default function PreselectionSection({ jobId, topCount, onOpenCvAnalysis 
   const [view, setView] = useState<PreselectionView | null>(null);
   const [step, setStep] = useState<Step>(1);
   const [busy, setBusy] = useState<Action | null>('loading');
+  const [batchBusy, setBatchBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -206,11 +223,16 @@ export default function PreselectionSection({ jobId, topCount, onOpenCvAnalysis 
     [view?.applicants],
   );
   const cvCount = draftIds.filter((id) => applicantsById.get(id)?.documentId).length;
+  const pendingCvCount = draftIds.filter((id) => {
+    const applicant = applicantsById.get(id);
+    return applicant?.documentId && ['uploaded', 'queued', 'failed', 'retrying'].includes(applicant.documentStatus ?? '');
+  }).length;
   const eligibleCount = view?.applicants.filter((applicant) => applicant.eligibleForTop).length ?? 0;
   const cap = view ? savedCap(view.settings) : null;
   const canContinue = validTarget && draftIds.length > 0 && draftIds.length <= targetCount;
   const versionSuffix = view ? '?version=' + view.version : '';
   const reviewApplicant = reviewId ? applicantsById.get(reviewId) : null;
+  const linkedInJob = recruiterJobUrl(view?.source?.sourceJobUrl);
 
   const visibleRows = useMemo(() => {
     const source = step === 3 || onlySelected
@@ -331,7 +353,7 @@ export default function PreselectionSection({ jobId, topCount, onOpenCvAnalysis 
           {steps.map((label, index) => (
             <li key={label} aria-current={index + 1 === step ? 'step' : undefined}
               className={'flex items-center gap-2 rounded-lg border px-3 py-2.5 text-xs font-semibold ' +
-                (index + 1 === step ? 'border-indigo-200 bg-indigo-50 text-indigo-900' : 'border-slate-200 text-slate-600')}>
+                (index + 1 === step ? 'border-pink-200 bg-pink-50 text-pink-900' : 'border-slate-200 text-slate-600')}>
               <span className="flex size-6 shrink-0 items-center justify-center rounded-md bg-white font-bold tabular-nums">
                 {index + 1 < step ? <Check size={14} strokeWidth={2} aria-hidden="true" /> : index + 1}
               </span>
@@ -349,7 +371,7 @@ export default function PreselectionSection({ jobId, topCount, onOpenCvAnalysis 
             <p role="alert">{error}</p>
             <button type="button" onClick={() => void run('loading', async () => {
               loadState(await preselectionRequest<PreselectionView>(base), draftKey);
-            })} disabled={!!busy} className={buttonClass}>
+            })} disabled={!!busy || batchBusy} className={buttonClass}>
               <RefreshCw size={14} strokeWidth={1.75} aria-hidden="true" /> Recargar datos
             </button>
           </div>
@@ -429,7 +451,7 @@ export default function PreselectionSection({ jobId, topCount, onOpenCvAnalysis 
                 disabled={!!busy} onChange={(event) => updateTop(event.target.value)} />
             </label>
             <div className="self-center">
-              <p role="status" className="text-sm font-bold text-indigo-900 tabular-nums">
+              <p role="status" className="text-sm font-bold text-pink-900 tabular-nums">
                 {draftIds.length} seleccionados{validTarget ? ' de ' + targetCount : ''}
               </p>
               {!validTarget && <p className="mt-1 text-xs text-slate-600">Elige una cantidad entre 1 y 200.</p>}
@@ -483,14 +505,14 @@ export default function PreselectionSection({ jobId, topCount, onOpenCvAnalysis 
 
               {draftIds.length > 1 && (
                 <details>
-                  <summary className="cursor-pointer text-xs font-semibold text-indigo-800">Cambiar el orden del Top</summary>
+                  <summary className="cursor-pointer text-xs font-semibold text-pink-800">Cambiar el orden del Top</summary>
                   <ol className="mt-2 max-h-52 divide-y divide-slate-200 overflow-y-auto rounded-lg border border-slate-200 bg-white">
                     {draftIds.map((id, index) => {
                       const applicant = applicantsById.get(id);
                       if (!applicant) return null;
                       return (
                         <li key={id} className="flex items-center gap-2 px-2 py-1.5 text-xs">
-                          <span className="w-7 shrink-0 font-bold text-indigo-800 tabular-nums">{index + 1}</span>
+                          <span className="w-7 shrink-0 font-bold text-pink-800 tabular-nums">{index + 1}</span>
                           <span className="flex-1 break-words font-semibold">{applicant.name}</span>
                           <button type="button" onClick={() => moveApplicant(index, -1)} disabled={!!busy || index === 0}
                             aria-label={'Subir a ' + applicant.name} className={buttonClass + ' min-h-7 px-2 py-1'}>
@@ -533,37 +555,59 @@ export default function PreselectionSection({ jobId, topCount, onOpenCvAnalysis 
               <p className="mt-1 text-xs text-slate-600 tabular-nums">{cvCount} de {draftIds.length} CV vinculados</p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <button type="button" onClick={() => { setStep(2); clearFilters(); setOnlySelected(true); }} disabled={!!busy} className={buttonClass}>
+              <button type="button" onClick={() => { setStep(2); clearFilters(); setOnlySelected(true); }} disabled={!!busy || batchBusy} className={buttonClass}>
                 <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" /> Volver al Top
               </button>
-              <button type="button" onClick={downloadRanking} disabled={!canContinue || !!busy} className={buttonClass}>
+              <button type="button" onClick={downloadRanking} disabled={!canContinue || !!busy || batchBusy} className={buttonClass}>
                 <FileSpreadsheet size={15} strokeWidth={1.75} aria-hidden="true" /> Descargar Excel Masisa
               </button>
               {cvCount > 0 && <a href={base + '/export/zip' + versionSuffix} className={buttonClass}>
-                <FolderArchive size={15} strokeWidth={1.75} aria-hidden="true" /> ZIP de CV vinculados
+                <FolderArchive size={15} strokeWidth={1.75} aria-hidden="true" /> Descargar CV del Top ({cvCount}, ZIP)
               </a>}
-              <button type="button" onClick={startAnalysis} disabled={!cvCount || !view.hasStructuredProfile || !!busy}
-                className={primaryButtonClass}>
-                <Play size={15} strokeWidth={1.75} aria-hidden="true" /> Analizar CV del Top
-              </button>
             </div>
           </div>
-          <p className="text-sm text-slate-600">
-            Descarga cada CV en Recruiter y usa «Vincular CV» en la fila correspondiente para subirlo.
-          </p>
-          {!view.hasStructuredProfile && (
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 p-3 text-xs text-amber-900">
-              <p>Prepara los criterios del cargo para analizar los CV vinculados.</p>
-              <button type="button" onClick={structureProfile} disabled={!!busy} className={buttonClass}>Preparar criterios del cargo</button>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
+            <div>
+              <h4 className="text-sm font-bold text-slate-950">Descargar desde Recruiter</h4>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                Marca a las personas del Top en Recruiter, elige «Guardar en PDF» y arrastra el ZIP que recibas.
+                Esa opción exporta los perfiles de LinkedIn. Los CV adjuntos se descargan desde cada ficha.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              {linkedInJob && <a href={linkedInJob} target="_blank" rel="noopener noreferrer" className={buttonClass}>
+                Abrir vacante en LinkedIn <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
+              </a>}
+              <a href="https://www.linkedin.com/help/recruiter/answer/a7459505" target="_blank"
+                rel="noopener noreferrer" className="text-xs font-semibold text-pink-800 underline underline-offset-2">
+                Ayuda de Recruiter
+              </a>
+            </div>
+          </div>
+          <CvBatchSection
+            jobId={jobId}
+            view={view}
+            disabled={!!busy || !!reviewId}
+            onActivityChange={setBatchBusy}
+            onViewUpdated={onReviewUpdated}
+            onOpenCvAnalysis={onOpenCvAnalysis}
+          />
+
+          {cvCount > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4">
+              <h4 className="text-sm font-bold text-slate-950">Postulantes del Top</h4>
+              {pendingCvCount > 0 && <button type="button" onClick={startAnalysis} disabled={!view.hasStructuredProfile || !!busy || batchBusy}
+                className={buttonClass}>
+                <Play size={15} strokeWidth={1.75} aria-hidden="true" /> Analizar CV pendientes ({pendingCvCount})
+              </button>}
             </div>
           )}
-
           <ApplicantTable
             rows={visibleRows}
             positions={positions}
             showSelectionActions={false}
             emptyMessage="La selección quedó vacía. Vuelve al Top para elegir postulantes."
-            busy={!!busy}
+            busy={!!busy || batchBusy}
             page={page}
             onPage={setPage}
             onToggle={toggleSelection}

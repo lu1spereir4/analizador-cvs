@@ -1,15 +1,15 @@
 import type { ProfileOrientation, Salary, SalaryBand, SalaryCompatibility, SalaryContext } from '@/lib/preselection/types';
 
 export const panelClass = 'rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6';
-export const inputClass = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 disabled:bg-slate-100';
+export const inputClass = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-600 disabled:bg-slate-100';
 export const labelClass = 'grid content-start gap-1.5 text-xs font-semibold text-slate-700';
-export const buttonClass = 'inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-45';
-export const primaryButtonClass = 'inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:cursor-not-allowed disabled:opacity-45';
+export const buttonClass = 'inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-pink-600 disabled:cursor-not-allowed disabled:opacity-45';
+export const primaryButtonClass = 'inline-flex min-h-9 items-center justify-center gap-2 rounded-lg bg-pink-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-pink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600 disabled:cursor-not-allowed disabled:opacity-45';
 
 export const orientationTone: Record<ProfileOrientation, string> = {
-  technical: 'border-indigo-200 bg-indigo-50 text-indigo-800',
+  technical: 'border-pink-200 bg-pink-50 text-pink-800',
   management: 'border-sky-200 bg-sky-50 text-sky-800',
-  executive: 'border-violet-200 bg-violet-50 text-violet-800',
+  executive: 'border-fuchsia-200 bg-fuchsia-50 text-fuchsia-800',
   mixed: 'border-slate-200 bg-slate-100 text-slate-700',
   unknown: 'border-slate-200 bg-white text-slate-500',
 };

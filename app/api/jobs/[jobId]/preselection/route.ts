@@ -43,6 +43,9 @@ export async function PATCH(req: NextRequest, context: JobContext) {
   if (unlinkApplicantId) {
     const applicant = next.applicants.find(({ id }) => id === unlinkApplicantId);
     if (!applicant) return problem('Postulación no encontrada.', 404);
+    if (applicant.documentId) {
+      next.preventAutoLinkDocumentIds = [...new Set([...(next.preventAutoLinkDocumentIds ?? []), applicant.documentId])];
+    }
     applicant.documentId = null;
   }
 

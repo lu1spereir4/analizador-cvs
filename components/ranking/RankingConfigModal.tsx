@@ -43,7 +43,7 @@ const WEIGHT_FIELDS: Array<{
     key: 'mustHaveCoverage',
     label: 'Requisitos Obligatorios (Must-Have)',
     hint: 'Cumplimiento de competencias excluyentes',
-    barColor: 'bg-indigo-600',
+    barColor: 'bg-pink-600',
   },
   {
     key: 'relevantExperience',
@@ -61,7 +61,7 @@ const WEIGHT_FIELDS: Array<{
     key: 'niceToHaveSkills',
     label: 'Habilidades Deseables (Nice-to-Have)',
     hint: 'Herramientas complementarias',
-    barColor: 'bg-violet-500',
+    barColor: 'bg-fuchsia-500',
   },
   {
     key: 'relevantResponsibilities',
@@ -178,7 +178,7 @@ export default function RankingConfigModal({
         {/* Header */}
         <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50/80">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+            <div className="w-10 h-10 rounded-xl bg-pink-600 text-white flex items-center justify-center shadow-sm">
               <SlidersHorizontal className="w-5 h-5" />
             </div>
             <div>
@@ -213,7 +213,7 @@ export default function RankingConfigModal({
                 <Trophy className="w-4 h-4 text-amber-500" />
                 <span>Tamaño de Terna / Finalistas Destacados</span>
               </label>
-              <span className="px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-extrabold border border-indigo-200 tabular-nums">
+              <span className="px-2.5 py-0.5 rounded-full bg-pink-50 text-pink-700 font-extrabold border border-pink-200 tabular-nums">
                 Top {topCount}
               </span>
             </div>
@@ -243,7 +243,7 @@ export default function RankingConfigModal({
                 max="100"
                 value={topCount}
                 onChange={(e) => setTopCount(Math.max(1, parseInt(e.target.value) || 1))}
-                className="w-24 px-3 py-1.5 border border-slate-300 rounded-xl text-slate-900 font-extrabold text-center tabular-nums focus:ring-2 focus:ring-indigo-500/25 outline-none"
+                className="w-24 px-3 py-1.5 border border-slate-300 rounded-xl text-slate-900 font-extrabold text-center tabular-nums focus:ring-2 focus:ring-pink-500/25 outline-none"
               />
               <span className="text-slate-400">finalistas para exportación PDF / ZIP / Excel</span>
             </div>
@@ -256,14 +256,14 @@ export default function RankingConfigModal({
               onClick={() => setIgnoreManagers(!ignoreManagers)}
               className={`w-full text-left flex items-start justify-between gap-4 p-4 rounded-2xl border transition ${
                 ignoreManagers
-                  ? 'bg-indigo-50/50 border-indigo-200'
+                  ? 'bg-pink-50/50 border-pink-200'
                   : 'bg-slate-50 border-slate-200'
               }`}
             >
               <div className="flex items-start gap-3">
                 <ShieldCheck
                   className={`w-5 h-5 mt-0.5 shrink-0 ${
-                    ignoreManagers ? 'text-indigo-600' : 'text-slate-400'
+                    ignoreManagers ? 'text-pink-600' : 'text-slate-400'
                   }`}
                 />
                 <div>
@@ -279,7 +279,7 @@ export default function RankingConfigModal({
 
               <div
                 className={`w-11 h-6 rounded-full p-0.5 transition shrink-0 mt-0.5 ${
-                  ignoreManagers ? 'bg-indigo-600' : 'bg-slate-300'
+                  ignoreManagers ? 'bg-pink-600' : 'bg-slate-300'
                 }`}
               >
                 <div
@@ -358,7 +358,7 @@ export default function RankingConfigModal({
                             [wf.key]: parseInt(e.target.value, 10) || 0,
                           })
                         }
-                        className="w-20 accent-indigo-600 cursor-pointer hidden sm:block"
+                        className="w-20 accent-pink-600 cursor-pointer hidden sm:block"
                       />
                       <input
                         type="number"
@@ -383,7 +383,7 @@ export default function RankingConfigModal({
                 <button
                   type="button"
                   onClick={handleResetWeights}
-                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-indigo-600 transition"
+                  className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-pink-600 transition"
                 >
                   <RotateCcw className="w-3 h-3" />
                   <span>Restaurar valores recomendados</span>
@@ -406,7 +406,7 @@ export default function RankingConfigModal({
             type="button"
             onClick={handleSave}
             disabled={saving || totalWeights !== 100}
-            className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-sm transition disabled:opacity-50 inline-flex items-center gap-2"
+            className="px-5 py-2.5 bg-pink-600 hover:bg-pink-700 text-white font-bold rounded-xl text-xs shadow-sm transition disabled:opacity-50 inline-flex items-center gap-2"
           >
             {saving ? (
               <>

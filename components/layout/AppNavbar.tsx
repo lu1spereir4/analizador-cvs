@@ -45,20 +45,20 @@ export default function AppNavbar() {
         {/* Brand Identity */}
         <div className="flex items-center gap-3.5">
           <Link href="/jobs" className="flex items-center gap-2.5 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-900 via-indigo-950 to-indigo-700 flex items-center justify-center text-white shadow-sm ring-1 ring-slate-900/10 group-hover:shadow-md transition">
-              <Layers className="w-4 h-4 text-indigo-300" strokeWidth={2.2} />
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-slate-900 via-pink-950 to-pink-700 flex items-center justify-center text-white shadow-sm ring-1 ring-slate-900/10 group-hover:shadow-md transition">
+              <Layers className="w-4 h-4 text-pink-300" strokeWidth={2.2} />
             </div>
             <div className="leading-tight">
               <div className="flex items-center gap-1.5">
                 <span className="font-extrabold text-slate-900 text-base tracking-tight">
                   TalentRank
                 </span>
-                <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-violet-600 text-base tracking-tight">
+                <span className="font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-fuchsia-600 text-base tracking-tight">
                   AI
                 </span>
               </div>
               <span className="text-[10px] font-medium text-slate-400 hidden sm:block -mt-0.5">
-                Evaluación Ejecutiva 360°
+                Reclutamiento y selección
               </span>
             </div>
           </Link>
@@ -66,7 +66,7 @@ export default function AppNavbar() {
           <div className="hidden md:flex items-center gap-1.5 pl-3 border-l border-slate-200">
             <span className="inline-flex items-center gap-1.5 text-[11px] bg-slate-100/90 text-slate-700 px-2.5 py-1 rounded-full border border-slate-200/80 font-semibold">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Motor Determinista + Gemini
+              Tu espacio de selección
             </span>
           </div>
         </div>
@@ -91,8 +91,8 @@ export default function AppNavbar() {
             aria-label="Nuevo proceso"
             className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition shadow-sm ${
               isNewJob
-                ? 'bg-indigo-700 text-white ring-2 ring-indigo-200'
-                : 'bg-indigo-600 text-white hover:bg-indigo-700'
+                ? 'bg-pink-700 text-white ring-2 ring-pink-200'
+                : 'bg-pink-600 text-white hover:bg-pink-700'
             }`}
           >
             <Plus className="w-4 h-4" strokeWidth={2.5} />
@@ -131,7 +131,7 @@ export function AppFooter() {
           </span>
         </div>
         <div className="flex items-center gap-1.5 text-slate-400">
-          <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
+          <Sparkles className="w-3.5 h-3.5 text-pink-500 shrink-0" />
           <span>Sistema de apoyo analítico • La decisión final corresponde al comité humano.</span>
         </div>
       </div>

@@ -74,6 +74,7 @@ CORE EVALUATION PRINCIPLES:
    - "CONTRADICTED": The document states information incompatible with the requirement (e.g., job requires fluent English C1, CV states basic English A2).
 3. ANTI-HALLUCINATION:
    Never invent companies, titles, degrees, dates, numbers, skills, or achievements. If not mentioned, return null, empty list, or NOT_EVIDENCED.
+   Extract the CV owner's full name only when it appears in the document and the person is clearly identified as its owner. Never infer names from file names, email addresses, or the names of referenced colleagues. Leave name fields empty and set needsManualReview to true if the owner cannot be identified reliably.
 4. ROBUST HANDLING OF VISUAL & NON-STANDARD FORMATS (CANVA, MULTI-COLUMN, HAND-MADE, SCANS):
    - Many candidates create their CVs in Canva, design templates, multi-column layouts, sidebars, or upload scanned pages/photos.
    - You are processing the visual rendering of the document directly:
