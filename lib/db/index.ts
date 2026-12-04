@@ -1,4 +1,4 @@
-import { Pool } from 'pg';
+import { Pool, type PoolClient } from 'pg';
 import { randomUUID } from 'crypto';
 import fs from 'fs';
 import path from 'path';
@@ -17,6 +17,12 @@ import {
 import { databaseConnectionOptions } from './connection';
 import { readInitialSchema } from './schema';
 import { DEFAULT_SCORING_CONFIG } from '../analysis/scoringConfig';
+import type { PreselectionData } from '../preselection/types';
+
+export interface VersionedJobPreselection {
+  version: number;
+  data: PreselectionData;
+}
 
 // In-memory / file fallback store for local development without Postgres
 interface MemoryDb {
@@ -25,6 +31,7 @@ interface MemoryDb {
   candidateAnalyses: Map<string, CandidateAnalysisRecord>;
   analysisRuns: Map<string, AnalysisRunRecord>;
   audioInterviews: Map<string, AudioInterviewRecord>;
+  jobPreselections: Map<string, VersionedJobPreselection>;
 }
 
 declare global {
@@ -54,6 +61,7 @@ function loadMemoryDb(): MemoryDb {
         candidateAnalyses: new Map(Object.entries(data.candidateAnalyses || {})),
         analysisRuns: new Map(Object.entries(data.analysisRuns || {})),
         audioInterviews: new Map(Object.entries(data.audioInterviews || {})),
+        jobPreselections: new Map(Object.entries(data.jobPreselections || {})),
       };
     }
   } catch (err) {
@@ -65,10 +73,12 @@ function loadMemoryDb(): MemoryDb {
     candidateAnalyses: new Map(),
     analysisRuns: new Map(),
     audioInterviews: new Map(),
+    jobPreselections: new Map(),
   };
 }
 
 const memoryDb: MemoryDb = global.__memoryDb || loadMemoryDb();
+memoryDb.jobPreselections ??= new Map();
 if (process.env.NODE_ENV !== 'production') {
   global.__memoryDb = memoryDb;
 }
@@ -103,13 +113,16 @@ function syncFromDisk(): void {
           memoryDb.audioInterviews.set(k, v as AudioInterviewRecord);
         }
       }
+      if (data.jobPreselections) {
+        memoryDb.jobPreselections = new Map(Object.entries(data.jobPreselections));
+      }
     }
   } catch {
     // Ignore error
   }
 }
 
-function persistMemoryDb(): void {
+function persistMemoryDb(strict = false): void {
   try {
     if (!fs.existsSync(DATA_DIR)) {
       fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -120,12 +133,14 @@ function persistMemoryDb(): void {
       candidateAnalyses: Object.fromEntries(memoryDb.candidateAnalyses.entries()),
       analysisRuns: Object.fromEntries(memoryDb.analysisRuns.entries()),
       audioInterviews: Object.fromEntries(memoryDb.audioInterviews.entries()),
+      jobPreselections: Object.fromEntries(memoryDb.jobPreselections.entries()),
     };
     const serialized = JSON.stringify(data, null, 2);
     const tmpPath = `${DB_FILE_PATH}.${process.pid}.${Date.now()}.tmp`;
-    fs.writeFileSync(tmpPath, serialized, 'utf-8');
+    fs.writeFileSync(tmpPath, serialized, { encoding: 'utf-8', mode: 0o600 });
     fs.renameSync(tmpPath, DB_FILE_PATH);
   } catch (err) {
+    if (strict) throw err;
     console.error('[Database] Error al persistir base local en disco:', err);
   }
 }
@@ -206,8 +221,9 @@ export async function checkDatabaseReady(): Promise<boolean> {
     SELECT id FROM public.jobs LIMIT 0;
     SELECT id FROM public.documents LIMIT 0;
     SELECT stability_analysis FROM public.candidate_analyses LIMIT 0;
-    SELECT id FROM public.analysis_runs LIMIT 0;
+    SELECT id, document_ids FROM public.analysis_runs LIMIT 0;
     SELECT candidate_analysis_id, match_method FROM public.audio_interviews LIMIT 0;
+    SELECT version FROM public.job_preselections LIMIT 0;
   `);
   return true;
 }
@@ -410,6 +426,7 @@ export async function deleteJob(id: string): Promise<boolean> {
   }
   // Delete cascading in memory
   const existed = memoryDb.jobs.delete(id);
+  memoryDb.jobPreselections.delete(id);
   for (const [docId, doc] of memoryDb.documents.entries()) {
     if (doc.job_id === id) memoryDb.documents.delete(docId);
   }
@@ -427,9 +444,106 @@ export async function deleteJob(id: string): Promise<boolean> {
 }
 
 // -------------------------------------------------------------
+// PRESELECTION REPOSITORY
+// -------------------------------------------------------------
+export async function getJobPreselection(jobId: string): Promise<VersionedJobPreselection | null> {
+  const pool = await getActivePool();
+  if (pool) {
+    const res = await pool.query<VersionedJobPreselection>(
+      'SELECT version, data FROM public.job_preselections WHERE job_id = $1',
+      [jobId],
+    );
+    return res.rows[0] ?? null;
+  }
+
+  syncFromDisk();
+  const state = memoryDb.jobPreselections.get(jobId);
+  return state ? structuredClone(state) : null;
+}
+
+export async function saveJobPreselection(
+  jobId: string,
+  expectedVersion: number,
+  data: PreselectionData,
+): Promise<VersionedJobPreselection | null> {
+  const pool = await getActivePool();
+  if (pool) {
+    if (expectedVersion === 0) {
+      return withLockedJob(pool, jobId, async (client) => {
+        const res = await client.query<VersionedJobPreselection>(
+          `INSERT INTO public.job_preselections (job_id, data) VALUES ($1, $2)
+           ON CONFLICT (job_id) DO NOTHING RETURNING version, data`,
+          [jobId, JSON.stringify(data)],
+        );
+        return res.rows[0] ?? null;
+      });
+    }
+
+    const res = await pool.query<VersionedJobPreselection>(
+      `UPDATE public.job_preselections
+       SET version = version + 1, data = $3, updated_at = now()
+       WHERE job_id = $1 AND version = $2 RETURNING version, data`,
+      [jobId, expectedVersion, JSON.stringify(data)],
+    );
+    return res.rows[0] ?? null;
+  }
+
+  syncFromDisk();
+  const current = memoryDb.jobPreselections.get(jobId);
+  if (!memoryDb.jobs.has(jobId) || (current?.version ?? 0) !== expectedVersion) return null;
+
+  const state = { version: expectedVersion + 1, data };
+  commitLocalPreselection(jobId, state);
+  return structuredClone(state);
+}
+
+async function withLockedJob<T>(
+  pool: Pool,
+  jobId: string,
+  operation: (client: PoolClient) => Promise<T>,
+): Promise<T | null> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    // Serialize document registration and attachment with the job's cascade deletion.
+    const job = await client.query(
+      'SELECT id FROM public.jobs WHERE id = $1 FOR NO KEY UPDATE',
+      [jobId],
+    );
+    const result = job.rows.length ? await operation(client) : null;
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => undefined);
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+function commitLocalPreselection(
+  jobId: string,
+  state: VersionedJobPreselection,
+  newDocument?: DocumentRecord,
+): void {
+  const previous = memoryDb.jobPreselections.get(jobId);
+  memoryDb.jobPreselections.set(jobId, structuredClone(state));
+  if (newDocument) memoryDb.documents.set(newDocument.id, newDocument);
+
+  try {
+    persistMemoryDb(true);
+  } catch (error) {
+    if (previous) memoryDb.jobPreselections.set(jobId, previous);
+    else memoryDb.jobPreselections.delete(jobId);
+    if (newDocument) memoryDb.documents.delete(newDocument.id);
+    throw error;
+  }
+}
+
+// -------------------------------------------------------------
 // DOCUMENTS REPOSITORY
 // -------------------------------------------------------------
-export async function createDocument(params: {
+export interface CreateDocumentInput {
   job_id: string;
   original_filename: string;
   normalized_filename?: string | null;
@@ -438,39 +552,12 @@ export async function createDocument(params: {
   file_size: number;
   sha256: string;
   status?: DocumentStatus;
-}): Promise<DocumentRecord> {
-  const pool = await getActivePool();
-  const id = randomUUID();
+}
+
+function buildDocument(params: CreateDocumentInput): DocumentRecord {
   const now = new Date().toISOString();
-  const status = params.status || 'uploaded';
-
-  if (pool) {
-    const res = await pool.query<DocumentRecord>(
-      `INSERT INTO documents (
-        id, job_id, original_filename, normalized_filename, blob_path,
-        mime_type, file_size, sha256, status, error, retry_count,
-        created_at, updated_at
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NULL, 0, $10, $11)
-      RETURNING *`,
-      [
-        id,
-        params.job_id,
-        params.original_filename,
-        params.normalized_filename || null,
-        params.blob_path,
-        params.mime_type,
-        params.file_size,
-        params.sha256,
-        status,
-        now,
-        now,
-      ]
-    );
-    return normalizeDocumentRow(res.rows[0]);
-  }
-
-  const record: DocumentRecord = {
-    id,
+  return {
+    id: randomUUID(),
     job_id: params.job_id,
     original_filename: params.original_filename,
     normalized_filename: params.normalized_filename || null,
@@ -478,15 +565,182 @@ export async function createDocument(params: {
     mime_type: params.mime_type,
     file_size: params.file_size,
     sha256: params.sha256,
-    status,
+    status: params.status ?? 'uploaded',
     error: null,
     retry_count: 0,
     created_at: now,
     updated_at: now,
   };
-  memoryDb.documents.set(id, record);
+}
+
+async function insertDocument(client: Pool | PoolClient, record: DocumentRecord): Promise<DocumentRecord> {
+  const res = await client.query<DocumentRecord>(
+    `INSERT INTO public.documents (
+      id, job_id, original_filename, normalized_filename, blob_path,
+      mime_type, file_size, sha256, status, error, retry_count,
+      created_at, updated_at
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, NULL, 0, $10, $11)
+    RETURNING *`,
+    [
+      record.id, record.job_id, record.original_filename, record.normalized_filename, record.blob_path,
+      record.mime_type, record.file_size, record.sha256, record.status, record.created_at, record.updated_at,
+    ],
+  );
+  return normalizeDocumentRow(res.rows[0]);
+}
+
+export async function createDocument(params: CreateDocumentInput): Promise<DocumentRecord> {
+  const pool = await getActivePool();
+  const record = buildDocument(params);
+  if (pool) return insertDocument(pool, record);
+
+  memoryDb.documents.set(record.id, record);
   persistMemoryDb();
   return record;
+}
+
+export async function registerJobDocument(
+  input: Omit<CreateDocumentInput, 'status'>,
+): Promise<{ document: DocumentRecord; isDuplicate: boolean } | null> {
+  const pool = await getActivePool();
+  const sha256 = input.sha256.toLowerCase();
+  if (pool) {
+    return withLockedJob(pool, input.job_id, async (client) => {
+      const existing = await client.query(
+        'SELECT id FROM public.documents WHERE job_id = $1 AND lower(sha256) = $2 LIMIT 1',
+        [input.job_id, sha256],
+      );
+      const isDuplicate = existing.rows.length > 0;
+      const record = buildDocument({ ...input, sha256, status: isDuplicate ? 'duplicate' : 'uploaded' });
+      return { document: await insertDocument(client, record), isDuplicate };
+    });
+  }
+
+  syncFromDisk();
+  if (!memoryDb.jobs.has(input.job_id)) return null;
+  const isDuplicate = Array.from(memoryDb.documents.values()).some(
+    (doc) => doc.job_id === input.job_id && doc.sha256.toLowerCase() === sha256,
+  );
+  const record = buildDocument({ ...input, sha256, status: isDuplicate ? 'duplicate' : 'uploaded' });
+  memoryDb.documents.set(record.id, record);
+  persistMemoryDb();
+  return { document: record, isDuplicate };
+}
+
+export type PreselectionDocumentInput =
+  | Omit<CreateDocumentInput, 'job_id' | 'status'>
+  | { documentId: string };
+
+export type AttachPreselectionResult =
+  | { status: 'attached'; document: DocumentRecord; state: VersionedJobPreselection; createdDocument: boolean }
+  | { status: 'job_not_found' | 'applicant_not_found' | 'not_selected' | 'already_linked' | 'document_not_found' | 'document_linked' };
+
+export async function attachPreselectionDocument(
+  jobId: string,
+  applicantId: string,
+  input: PreselectionDocumentInput,
+): Promise<AttachPreselectionResult> {
+  const pool = await getActivePool();
+  if (pool) {
+    const result = await withLockedJob(pool, jobId, async (client): Promise<AttachPreselectionResult> => {
+      const current = await client.query<VersionedJobPreselection>(
+        'SELECT version, data FROM public.job_preselections WHERE job_id = $1 FOR UPDATE',
+        [jobId],
+      );
+      const state = current.rows[0];
+      const applicant = state?.data.applicants.find(({ id }) => id === applicantId);
+      if (!applicant) return { status: 'applicant_not_found' };
+      if (!state.data.selectedIds.includes(applicantId)) return { status: 'not_selected' };
+
+      const selectableId = 'documentId' in input ? input.documentId : null;
+      const inputHash = 'sha256' in input ? input.sha256.toLowerCase() : null;
+      const matching = await client.query<DocumentRecord>(
+        `SELECT * FROM public.documents WHERE job_id = $1 AND (
+           lower(sha256) = COALESCE($2, (
+             SELECT lower(sha256) FROM public.documents WHERE job_id = $1 AND id = $3
+           )) OR id = $4
+         ) ORDER BY created_at, id`,
+        [jobId, inputHash, selectableId, applicant.documentId],
+      );
+      const attachment = planPreselectionAttachment(
+        jobId, state, applicantId, applicant.documentId, input, matching.rows.map(normalizeDocumentRow),
+      );
+      if (attachment.status !== 'attached' || attachment.state.version === state.version) return attachment;
+
+      const document = attachment.createdDocument
+        ? await insertDocument(client, attachment.document)
+        : attachment.document;
+      await client.query(
+        `UPDATE public.job_preselections SET version = $2, data = $3, updated_at = now() WHERE job_id = $1`,
+        [jobId, attachment.state.version, JSON.stringify(attachment.state.data)],
+      );
+      return { ...attachment, document };
+    });
+    return result ?? { status: 'job_not_found' };
+  }
+
+  syncFromDisk();
+  if (!memoryDb.jobs.has(jobId)) return { status: 'job_not_found' };
+  const state = memoryDb.jobPreselections.get(jobId);
+  const applicant = state?.data.applicants.find(({ id }) => id === applicantId);
+  if (!state || !applicant) return { status: 'applicant_not_found' };
+  if (!state.data.selectedIds.includes(applicantId)) return { status: 'not_selected' };
+
+  const matching = Array.from(memoryDb.documents.values()).filter((doc) => doc.job_id === jobId);
+  const attachment = planPreselectionAttachment(jobId, state, applicantId, applicant.documentId, input, matching);
+  if (attachment.status === 'attached' && attachment.state.version !== state.version) {
+    commitLocalPreselection(jobId, attachment.state, attachment.createdDocument ? attachment.document : undefined);
+  }
+  return structuredClone(attachment);
+}
+
+function planPreselectionAttachment(
+  jobId: string,
+  state: VersionedJobPreselection,
+  applicantId: string,
+  currentDocumentId: string | null,
+  input: PreselectionDocumentInput,
+  documents: DocumentRecord[],
+): AttachPreselectionResult {
+  const existingSelection = 'documentId' in input;
+  const currentDocument = documents.find(({ id }) => id === currentDocumentId);
+  if (currentDocumentId) {
+    const isRetry = currentDocument && (existingSelection
+      ? currentDocument.id === input.documentId
+      : currentDocument.sha256.toLowerCase() === input.sha256.toLowerCase());
+    return isRetry
+      ? { status: 'attached', document: currentDocument, state, createdDocument: false }
+      : { status: 'already_linked' };
+  }
+
+  const existing = existingSelection
+    ? documents.find(({ id, status }) => id === input.documentId && status !== 'duplicate')
+    : documents.find((doc) => doc.sha256.toLowerCase() === input.sha256.toLowerCase() && doc.status !== 'duplicate');
+  const document = existing ?? (existingSelection
+    ? null
+    : buildDocument({ ...input, job_id: jobId, sha256: input.sha256.toLowerCase() }));
+  if (!document) return { status: 'document_not_found' };
+
+  const sha256 = document.sha256.toLowerCase();
+  const sameFileIds = new Set(documents.filter((doc) => doc.sha256.toLowerCase() === sha256).map(({ id }) => id));
+  if (state.data.applicants.some(({ documentId }) => documentId && sameFileIds.has(documentId))) {
+    return { status: 'document_linked' };
+  }
+
+  return {
+    status: 'attached',
+    document,
+    createdDocument: !existing,
+    state: {
+      version: state.version + 1,
+      data: {
+        ...state.data,
+        applicants: state.data.applicants.map((applicant) => applicant.id === applicantId
+          ? { ...applicant, documentId: document.id }
+          : applicant),
+      },
+    },
+  };
 }
 
 export async function findDocumentBySha(
@@ -893,19 +1147,21 @@ export async function updateAnalysisRankings(
 // -------------------------------------------------------------
 export async function createAnalysisRun(
   jobId: string,
-  totalDocuments: number
+  totalDocuments: number,
+  documentIds?: readonly string[],
 ): Promise<AnalysisRunRecord> {
   const pool = await getActivePool();
   const id = randomUUID();
   const now = new Date().toISOString();
+  const scope = documentIds === undefined ? null : [...documentIds];
 
   if (pool) {
     const res = await pool.query<AnalysisRunRecord>(
       `INSERT INTO analysis_runs (
-        id, job_id, status, total_documents, processed_documents, failed_documents, started_at
-      ) VALUES ($1, $2, 'processing', $3, 0, 0, $4)
+        id, job_id, status, total_documents, processed_documents, failed_documents, started_at, document_ids
+      ) VALUES ($1, $2, 'processing', $3, 0, 0, $4, $5)
       RETURNING *`,
-      [id, jobId, totalDocuments, now]
+      [id, jobId, totalDocuments, now, scope]
     );
     return normalizeAnalysisRunRow(res.rows[0]);
   }
@@ -915,6 +1171,7 @@ export async function createAnalysisRun(
     job_id: jobId,
     status: 'processing',
     total_documents: totalDocuments,
+    document_ids: scope,
     processed_documents: 0,
     failed_documents: 0,
     started_at: now,
@@ -928,7 +1185,7 @@ export async function createAnalysisRun(
 
 export async function updateAnalysisRun(
   id: string,
-  updates: Partial<Omit<AnalysisRunRecord, 'id' | 'job_id' | 'started_at'>>
+  updates: Partial<Omit<AnalysisRunRecord, 'id' | 'job_id' | 'started_at' | 'document_ids'>>
 ): Promise<AnalysisRunRecord | null> {
   const pool = await getActivePool();
 

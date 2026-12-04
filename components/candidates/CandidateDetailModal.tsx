@@ -18,6 +18,7 @@ import {
 import ScoreRing from '@/components/ui/ScoreRing';
 import RadarChartSvg from '@/components/ui/RadarChartSvg';
 import AvatarInitials from '@/components/ui/AvatarInitials';
+import LinkedInProfileLink from '@/components/preselection/LinkedInProfileLink';
 import {
   AlertTriangle,
   Briefcase,
@@ -56,6 +57,7 @@ interface CandidateDetailModalProps {
   candidate: CandidateAnalysisRecord & {
     linkedAudioInterview?: LinkedAudioSummary | null;
     combinedScore?: number | null;
+    preselection?: { profileUrl: string | null } | null;
     document?: {
       id: string;
       original_filename: string;
@@ -355,6 +357,7 @@ export default function CandidateDetailModal({
                     {profile.email}
                   </span>
                 )}
+                <LinkedInProfileLink href={candidate.preselection?.profileUrl} />
               </div>
             </div>
           </div>

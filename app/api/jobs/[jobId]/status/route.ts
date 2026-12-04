@@ -14,8 +14,9 @@ export async function GET(req: NextRequest, context: RouteContext) {
   }
 
   const { jobId } = await context.params;
-  const docs = await listDocumentsByJob(jobId);
-  const run = await getLatestAnalysisRun(jobId);
+  const [allDocuments, run] = await Promise.all([listDocumentsByJob(jobId), getLatestAnalysisRun(jobId)]);
+  const scopedIds = run?.document_ids ? new Set(run.document_ids) : null;
+  const docs = scopedIds ? allDocuments.filter((document) => scopedIds.has(document.id)) : allDocuments;
   const activelyRunning = isJobProcessing(jobId);
 
   const nonDuplicateDocs = docs.filter((d) => d.status !== 'duplicate');

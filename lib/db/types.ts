@@ -228,6 +228,7 @@ export interface AnalysisRunRecord {
   job_id: string;
   status: JobStatus;
   total_documents: number;
+  document_ids?: string[] | null;
   processed_documents: number;
   failed_documents: number;
   started_at: string;

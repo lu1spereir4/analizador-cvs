@@ -11,6 +11,7 @@ import CandidateDetailModal from '@/components/candidates/CandidateDetailModal';
 import CandidateComparisonModal from '@/components/candidates/CandidateComparisonModal';
 import RankingConfigModal from '@/components/ranking/RankingConfigModal';
 import AudioInterviewsSection from '@/components/audio/AudioInterviewsSection';
+import PreselectionSection from '@/components/preselection/PreselectionSection';
 import {
   BarChart3,
   ChevronDown,
@@ -19,6 +20,7 @@ import {
   Download,
   FileSpreadsheet,
   FileText,
+  Filter,
   FolderArchive,
   Layers,
   Loader2,
@@ -36,10 +38,12 @@ interface PageProps {
   params: Promise<{ jobId: string }>;
 }
 
+type JobDetailTab = 'preselection' | 'cvs' | 'audio';
+
 export default function JobDetailPage({ params }: PageProps) {
   const { jobId } = use(params);
 
-  const [activeTab, setActiveTab] = useState<'cvs' | 'audio'>('cvs');
+  const [activeTab, setActiveTab] = useState<JobDetailTab | null>(null);
   const [job, setJob] = useState<JobRecord | null>(null);
   const [candidates, setCandidates] = useState<any[]>([]);
   const [top12, setTop12] = useState<any[]>([]);
@@ -65,6 +69,7 @@ export default function JobDetailPage({ params }: PageProps) {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Error al cargar proceso');
       setJob(data.job);
+      setActiveTab((current) => current ?? (data.totalDocuments > 0 ? 'cvs' : 'preselection'));
       if (data.job?.scoring_config?.topCandidatesCount) {
         setTopCount(data.job.scoring_config.topCandidatesCount);
       }
@@ -101,6 +106,7 @@ export default function JobDetailPage({ params }: PageProps) {
   };
 
   useEffect(() => {
+    setActiveTab(null);
     loadAll();
   }, [jobId]);
 
@@ -256,7 +262,7 @@ export default function JobDetailPage({ params }: PageProps) {
               <span>Algoritmo · Top {topCount}</span>
             </button>
 
-            {candidates.length >= 2 && (
+            {activeTab === 'cvs' && candidates.length >= 2 && (
               <button
                 onClick={handleCompareTop3}
                 className="px-3.5 py-2.5 bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5"
@@ -267,7 +273,7 @@ export default function JobDetailPage({ params }: PageProps) {
               </button>
             )}
 
-            <button
+            {activeTab === 'cvs' && <button
               onClick={handleStartAnalysis}
               disabled={startingAnalysis}
               className="px-4 py-2.5 bg-slate-900 hover:bg-indigo-600 text-white rounded-xl text-xs font-bold shadow-sm hover:shadow-md transition-all disabled:opacity-50 inline-flex items-center gap-2"
@@ -283,15 +289,31 @@ export default function JobDetailPage({ params }: PageProps) {
                   <span>Ejecutar / Continuar Análisis</span>
                 </>
               )}
-            </button>
+            </button>}
           </div>
         </div>
 
         {/* Export Suite Bar + Tab Switcher */}
         <div className="pt-4 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Segmented Pill Tabs */}
-          <div className="inline-flex p-1 bg-slate-100/90 border border-slate-200/80 rounded-xl self-start">
+          <div className="inline-flex flex-wrap p-1 bg-slate-100/90 border border-slate-200/80 rounded-xl self-start">
             <button
+              type="button"
+              aria-pressed={activeTab === 'preselection'}
+              onClick={() => setActiveTab('preselection')}
+              className={`px-3.5 py-2 rounded-lg text-xs font-bold transition inline-flex items-center gap-2 ${
+                activeTab === 'preselection'
+                  ? 'bg-white text-slate-900 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Filter className="w-3.5 h-3.5 text-indigo-600" />
+              <span>Preselección</span>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={activeTab === 'cvs'}
               onClick={() => {
                 setActiveTab('cvs');
                 fetchRankingData();
@@ -303,13 +325,15 @@ export default function JobDetailPage({ params }: PageProps) {
               }`}
             >
               <Users className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Ranking Curricular & 360°</span>
+              <span>CV y ranking 360°</span>
               <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] tabular-nums">
                 {candidates.length}
               </span>
             </button>
 
             <button
+              type="button"
+              aria-pressed={activeTab === 'audio'}
               onClick={() => setActiveTab('audio')}
               className={`px-3.5 py-2 rounded-lg text-xs font-bold transition inline-flex items-center gap-2 ${
                 activeTab === 'audio'
@@ -318,7 +342,7 @@ export default function JobDetailPage({ params }: PageProps) {
               }`}
             >
               <Mic className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Entrevistas Audio & Pauta STAR</span>
+              <span>Entrevistas de audio</span>
               <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] tabular-nums">
                 {availableAudioInterviews.length}
               </span>
@@ -326,7 +350,7 @@ export default function JobDetailPage({ params }: PageProps) {
           </div>
 
           {/* Export Suite */}
-          {candidates.length > 0 && (
+          {activeTab === 'cvs' && candidates.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mr-1 hidden sm:inline">
                 Exportar:
@@ -374,7 +398,18 @@ export default function JobDetailPage({ params }: PageProps) {
         </div>
       )}
 
-      {activeTab === 'audio' ? (
+      {activeTab === 'preselection' && job ? (
+        <PreselectionSection
+          key={jobId}
+          jobId={jobId}
+          topCount={topCount}
+          onOpenCvAnalysis={() => {
+            setActiveTab('cvs');
+            setStatusRefreshKey((current) => current + 1);
+            fetchRankingData();
+          }}
+        />
+      ) : activeTab === 'audio' ? (
         <AudioInterviewsSection
           jobId={jobId}
           jobTitle={job?.title}
@@ -382,7 +417,7 @@ export default function JobDetailPage({ params }: PageProps) {
             fetchRankingData();
           }}
         />
-      ) : (
+      ) : activeTab === 'cvs' && (
         <>
           {/* Executive Analytics Strip */}
           {analytics && (

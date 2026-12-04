@@ -57,7 +57,7 @@ function doesAnalysisCoverJobCriteria(
 /**
  * Execute resilient analysis with bounded concurrency, resumability, and error isolation
  */
-export async function executeJobAnalysis(jobId: string): Promise<void> {
+export async function executeJobAnalysis(jobId: string, documentIds?: readonly string[]): Promise<void> {
   if (activeRuns.has(jobId)) {
     console.log(`[Workflow] Job ${jobId} is already actively processing. Skipping duplicate launch.`);
     return;
@@ -72,8 +72,11 @@ export async function executeJobAnalysis(jobId: string): Promise<void> {
       throw new Error(`Job ${jobId} not found or lacks structured criteria.`);
     }
 
+    const scopedIds = documentIds ? new Set(documentIds) : null;
+    const withinScope = (document: DocumentRecord) => document.status !== 'duplicate' &&
+      (!scopedIds || scopedIds.has(document.id));
     const allDocuments = await listDocumentsByJob(jobId);
-    const nonDuplicateDocs = allDocuments.filter((d) => d.status !== 'duplicate');
+    const nonDuplicateDocs = allDocuments.filter(withinScope);
 
     // Identify which documents still need processing (including any interrupted 'processing' docs from crashed runs)
     const pendingDocs = nonDuplicateDocs.filter(
@@ -86,12 +89,19 @@ export async function executeJobAnalysis(jobId: string): Promise<void> {
     );
 
     currentRun = await getLatestAnalysisRun(jobId);
+    const runScope = currentRun?.document_ids ?? null;
+    const sameScope = scopedIds
+      ? runScope?.length === scopedIds.size && runScope.every((id) => scopedIds.has(id))
+      : runScope === null;
     if (
       !currentRun ||
       currentRun.status !== 'processing' ||
-      currentRun.total_documents !== nonDuplicateDocs.length
+      currentRun.total_documents !== nonDuplicateDocs.length ||
+      !sameScope
     ) {
-      currentRun = await createAnalysisRun(jobId, nonDuplicateDocs.length);
+      currentRun = scopedIds
+        ? await createAnalysisRun(jobId, nonDuplicateDocs.length, [...scopedIds])
+        : await createAnalysisRun(jobId, nonDuplicateDocs.length);
     }
 
     const concurrencyLimit = Math.max(1, parseInt(process.env.GEMINI_CONCURRENCY || '3', 10) || 3);
@@ -116,8 +126,8 @@ export async function executeJobAnalysis(jobId: string): Promise<void> {
 
     const pendingDocIds = new Set(pendingDocs.map((d) => d.id));
     const existingNamesSet = new Set<string>();
-    nonDuplicateDocs.forEach((d) => {
-      if (d.normalized_filename && !pendingDocIds.has(d.id)) {
+    allDocuments.forEach((d) => {
+      if (d.status !== 'duplicate' && d.normalized_filename && !pendingDocIds.has(d.id)) {
         const baseWithoutExt = d.normalized_filename.replace(/\.[^.]+$/, '').toLowerCase();
         if (baseWithoutExt) existingNamesSet.add(baseWithoutExt);
       }
@@ -280,7 +290,7 @@ export async function executeJobAnalysis(jobId: string): Promise<void> {
 
     // Reconcile final counts from persisted documents to avoid counter drift or silently skipped docs
     const finalDocs = await listDocumentsByJob(jobId);
-    const finalNonDupDocs = finalDocs.filter((d) => d.status !== 'duplicate');
+    const finalNonDupDocs = finalDocs.filter(withinScope);
     const reconciledCompleted = finalNonDupDocs.filter(
       (d) => d.status === 'completed' || d.status === 'needs_review'
     ).length;

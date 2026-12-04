@@ -200,4 +200,35 @@ describe('Workflow Recovery & Stale Analysis Invalidation', () => {
     expect(ai.analyzeCandidateDocument).toHaveBeenCalledTimes(1);
     expect(db.upsertCandidateAnalysis).toHaveBeenCalledTimes(1);
   });
+
+  it('processes linked shortlist documents without pulling other CVs into the run', async () => {
+    const selected = {
+      id: 'selected-cv', job_id: 'shortlist-job', original_filename: 'selected.pdf',
+      blob_path: 'selected.pdf', mime_type: 'application/pdf', status: 'uploaded', retry_count: 0,
+    };
+    const outside = { ...selected, id: 'outside-cv', blob_path: 'outside.pdf' };
+    vi.mocked(db.getJob).mockResolvedValue({
+      id: 'shortlist-job', title: 'Prevencionista', structured_profile: sampleProfile, scoring_config: DEFAULT_SCORING_CONFIG,
+    } as any);
+    vi.mocked(db.listDocumentsByJob).mockImplementation(async () => [{ ...selected }, outside] as any);
+    vi.mocked(db.updateDocument).mockImplementation(async (_, update) => {
+      if (update.status) selected.status = update.status;
+      return { ...selected, ...update } as any;
+    });
+    vi.mocked(db.getLatestAnalysisRun).mockResolvedValue(null);
+    vi.mocked(db.createAnalysisRun).mockResolvedValue({ id: 'shortlist-run', total_documents: 1 } as any);
+    vi.mocked(db.findAnalysis).mockResolvedValue(null);
+    vi.mocked(storage.getFileBuffer).mockResolvedValue(Buffer.from('%PDF-1.4 content'));
+    vi.mocked(ai.analyzeCandidateDocument).mockResolvedValue(mockAiResponse);
+    vi.mocked(db.listAnalysesByJob).mockResolvedValue([]);
+
+    await executeJobAnalysis('shortlist-job', ['selected-cv']);
+
+    expect(db.createAnalysisRun).toHaveBeenCalledWith('shortlist-job', 1, ['selected-cv']);
+    expect(storage.getFileBuffer).toHaveBeenCalledExactlyOnceWith('selected.pdf');
+    expect(db.updateDocument).not.toHaveBeenCalledWith('outside-cv', expect.anything());
+    expect(db.updateAnalysisRun).toHaveBeenLastCalledWith('shortlist-run', expect.objectContaining({
+      status: 'completed', processed_documents: 1,
+    }));
+  });
 });

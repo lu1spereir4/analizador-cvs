@@ -595,7 +595,7 @@ export default function NewJobPage() {
                 </>
               ) : (
                 <>
-                  <span>Confirmar Matriz e Ir a Carga de CVs</span>
+                  <span>Confirmar matriz e ir a preselección</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
                 </>
               )}

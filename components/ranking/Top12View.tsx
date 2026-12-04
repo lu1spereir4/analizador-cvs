@@ -5,6 +5,7 @@ import { CandidateAnalysisRecord } from '@/lib/db/types';
 import { LinkedAudioSummary } from '@/lib/analysis/audioMatching';
 import ScoreRing from '@/components/ui/ScoreRing';
 import AvatarInitials from '@/components/ui/AvatarInitials';
+import LinkedInProfileLink from '@/components/preselection/LinkedInProfileLink';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -21,6 +22,7 @@ interface Top12ViewProps {
     CandidateAnalysisRecord & {
       linkedAudioInterview?: LinkedAudioSummary | null;
       combinedScore?: number | null;
+      preselection?: { profileUrl: string | null } | null;
       document?: {
         id: string;
         original_filename: string;
@@ -155,6 +157,7 @@ export default function Top12View({
                       <span className="text-xs text-slate-500 block line-clamp-1 mt-0.5">
                         {profile.currentRole || 'Perfil Profesional'}
                       </span>
+                      <LinkedInProfileLink href={candidate.preselection?.profileUrl} className="mt-1" />
                     </div>
                   </div>
 

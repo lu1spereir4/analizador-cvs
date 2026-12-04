@@ -5,8 +5,10 @@ import {
   listAnalysesByJob,
   listDocumentsByJob,
   listAudioInterviewsByJob,
+  getJobPreselection,
 } from '@/lib/db';
 import { buildBidirectionalAudioLinks } from '@/lib/analysis/audioMatching';
+import { classifyOrientation, resolveSalary } from '@/lib/preselection/evaluation';
 
 interface RouteContext {
   params: Promise<{ jobId: string }>;
@@ -24,12 +26,15 @@ export async function GET(req: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: 'Proceso no encontrado' }, { status: 404 });
   }
 
-  const [analyses, documents, interviews] = await Promise.all([
+  const [analyses, documents, interviews, preselection] = await Promise.all([
     listAnalysesByJob(jobId),
     listDocumentsByJob(jobId),
     listAudioInterviewsByJob(jobId),
+    getJobPreselection(jobId),
   ]);
   const docMap = new Map(documents.map((d) => [d.id, d]));
+  const applicantsByDocument = new Map(preselection?.data.applicants.flatMap((applicant) =>
+    applicant.documentId ? [[applicant.documentId, applicant] as const] : []) ?? []);
 
   const { candidateToAudioMap, audioToCandidateMap } = buildBidirectionalAudioLinks({
     analyses,
@@ -50,6 +55,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
     const isTop = analysis.rank !== null && analysis.rank <= topCount;
     const linkedAudioInterview = candidateToAudioMap.get(analysis.id) || null;
     const combinedScore = linkedAudioInterview?.combinedScore ?? null;
+    const applicant = applicantsByDocument.get(analysis.document_id);
 
     return {
       ...analysis,
@@ -57,6 +63,11 @@ export async function GET(req: NextRequest, context: RouteContext) {
       isTop12: isTop, // backwards compatibility
       linkedAudioInterview,
       combinedScore,
+      preselection: preselection && applicant ? {
+        profileUrl: applicant.linkedinUrl,
+        salary: resolveSalary({ ...applicant.salary, ...applicant.salaryOverride }, preselection.data.settings.salaryDefaults),
+        orientation: classifyOrientation(applicant).orientation,
+      } : null,
       document: doc
         ? {
             id: doc.id,

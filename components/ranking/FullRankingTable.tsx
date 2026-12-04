@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { CandidateAnalysisRecord } from '@/lib/db/types';
 import { LinkedAudioSummary } from '@/lib/analysis/audioMatching';
 import AvatarInitials from '@/components/ui/AvatarInitials';
+import LinkedInProfileLink from '@/components/preselection/LinkedInProfileLink';
 import {
   AlertTriangle,
   ArrowDown,
@@ -23,6 +24,7 @@ interface FullRankingTableProps {
     CandidateAnalysisRecord & {
       linkedAudioInterview?: LinkedAudioSummary | null;
       combinedScore?: number | null;
+      preselection?: { profileUrl: string | null } | null;
       document?: {
         id: string;
         original_filename: string;
@@ -358,6 +360,7 @@ export default function FullRankingTable({
                               candidate.document?.normalized_filename ||
                               'Sin cargo especificado'}
                           </span>
+                          <LinkedInProfileLink href={candidate.preselection?.profileUrl} className="mt-1" />
                         </div>
                       </div>
                     </td>
