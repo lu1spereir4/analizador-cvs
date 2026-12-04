@@ -24,12 +24,11 @@ vi.mock('../lib/storage/blob', () => ({
 
 vi.mock('../lib/ai/gemini', () => ({
   analyzeCandidateDocument: vi.fn(),
-  resolveGeminiModel: vi.fn(() => 'gemini-2.5-flash'),
+  resolveGeminiModel: vi.fn(() => 'gemini-3.5-flash'),
 }));
 
 vi.mock('../lib/ai/openrouter', () => ({
   isOpenRouterConfigured: vi.fn(() => false),
-  resolveOpenRouterModel: vi.fn(() => 'google/gemini-2.5-flash'),
 }));
 
 vi.mock('../lib/ai/contextCache', () => ({
@@ -51,6 +50,7 @@ const sampleProfile: any = {
 };
 
 const mockAiResponse: any = {
+  modelUsed: 'gemini-3.5-flash-lite',
   candidate: {
     fullName: 'Alicia Gómez Roa',
     firstName: 'Alicia',
@@ -141,6 +141,9 @@ describe('Workflow Recovery & Stale Analysis Invalidation', () => {
 
     expect(ai.analyzeCandidateDocument).toHaveBeenCalledTimes(1);
     expect(db.upsertCandidateAnalysis).toHaveBeenCalledTimes(1);
+    expect(db.upsertCandidateAnalysis).toHaveBeenCalledWith(expect.objectContaining({
+      model_used: mockAiResponse.modelUsed,
+    }));
     expect(db.updateDocument).toHaveBeenLastCalledWith(
       'stuck-doc',
       expect.objectContaining({ status: 'completed', normalized_filename: 'AliciaGomezCV.pdf' })

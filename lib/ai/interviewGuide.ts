@@ -12,6 +12,7 @@ import {
   resolveCriterionMeta,
 } from '../analysis/interviewGuideClient';
 import { isOpenRouterConfigured, resolveOpenRouterModel } from './openrouter';
+import { resolveGeminiModel } from './gemini';
 import { parseJsonSafely, retryWithBackoff } from './helpers';
 
 export {
@@ -119,7 +120,7 @@ Genera la Guía de Preguntas de Entrevista en JSON.
           headers: {
             Authorization: `Bearer ${apiKey}`,
             'Content-Type': 'application/json',
-            'HTTP-Referer': 'http://localhost:3001',
+            'HTTP-Referer': process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000',
             'X-Title': 'Analizador de CVs - Guía de Entrevista',
           },
           body: JSON.stringify({
@@ -139,10 +140,8 @@ Genera la Guía de Preguntas de Entrevista en JSON.
       }, 2);
     } else {
       const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY!);
-      const rawGeminiModel = process.env.GEMINI_ANALYSIS_MODEL || 'gemini-2.5-flash';
-      const geminiModel = rawGeminiModel === 'gemini-3.6-flash' ? 'gemini-2.5-flash' : rawGeminiModel;
       const model = genAI.getGenerativeModel({
-        model: geminiModel,
+        model: resolveGeminiModel(),
         generationConfig: {
           responseMimeType: 'application/json',
           temperature: 0.25,

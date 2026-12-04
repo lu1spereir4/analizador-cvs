@@ -21,7 +21,7 @@ import {
 } from './helpers';
 
 const OPENROUTER_API_URL = 'https://openrouter.ai/api/v1/chat/completions';
-export const DEFAULT_OPENROUTER_MODEL = process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash';
+export const DEFAULT_OPENROUTER_MODEL = 'google/gemini-3.5-flash-lite';
 const CV_ANALYSIS_TIMEOUT_MS = parseInt(process.env.CV_ANALYSIS_TIMEOUT_MS || '120000', 10);
 
 export function isOpenRouterConfigured(): boolean {
@@ -130,7 +130,7 @@ export async function openRouterAnalyzeCandidateDocument(params: {
   jobProfile: StructuredJobProfile;
   modelOverride?: string;
   ignoreManagersForAnalystRoles?: boolean;
-}): Promise<CandidateAnalysisResponse> {
+}): Promise<CandidateAnalysisResponse & { modelUsed: string }> {
   const modelName = resolveOpenRouterModel(params.modelOverride);
 
   const jobCriteriaInstructions = buildJobCriteriaInstructions(
@@ -219,7 +219,8 @@ export async function openRouterAnalyzeCandidateDocument(params: {
 
       const parsed = parseJsonSafely(responseText);
       const normalized = normalizeCandidateAnalysisResponse(parsed);
-      return CandidateAnalysisResponseSchema.parse(normalized);
+      const modelUsed = typeof data.model === 'string' && data.model.trim() ? data.model : modelName;
+      return { ...CandidateAnalysisResponseSchema.parse(normalized), modelUsed };
     }, CV_ANALYSIS_TIMEOUT_MS, 'análisis de CV (OpenRouter)');
   });
 }

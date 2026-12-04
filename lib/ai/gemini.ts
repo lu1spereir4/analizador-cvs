@@ -40,6 +40,7 @@ export {
 };
 
 const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
+const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
 const CV_ANALYSIS_TIMEOUT_MS = parseInt(process.env.CV_ANALYSIS_TIMEOUT_MS || '120000', 10);
 
 export function isGeminiConfigured(): boolean {
@@ -48,16 +49,14 @@ export function isGeminiConfigured(): boolean {
 }
 
 export function resolveGeminiModel(override?: string, fallbackEnv?: string): string {
-  const candidate = (override || fallbackEnv || process.env.GEMINI_ANALYSIS_MODEL || 'gemini-2.5-flash').trim();
+  const candidate = override?.trim() || fallbackEnv?.trim() ||
+    process.env.GEMINI_ANALYSIS_MODEL?.trim() || DEFAULT_GEMINI_MODEL;
   const withoutPrefix = candidate.startsWith('google/') ? candidate.slice('google/'.length) : candidate;
   if (!withoutPrefix || withoutPrefix === 'gemini-3.6-flash') {
-    return 'gemini-2.5-flash';
+    return DEFAULT_GEMINI_MODEL;
   }
   return withoutPrefix;
 }
-
-const DEFAULT_ANALYSIS_MODEL = resolveGeminiModel(undefined, process.env.GEMINI_ANALYSIS_MODEL);
-const DEFAULT_FINAL_MODEL = resolveGeminiModel(undefined, process.env.GEMINI_FINAL_MODEL);
 
 function getGenAI(): GoogleGenerativeAI {
   const key = process.env.GEMINI_API_KEY || GEMINI_API_KEY;
@@ -75,7 +74,8 @@ export async function parseJobDescription(
   rawText: string,
   modelName?: string
 ): Promise<StructuredJobProfile> {
-  if (isOpenRouterConfigured()) {
+  const useOpenRouter = isOpenRouterConfigured();
+  if (useOpenRouter) {
     try {
       return await openRouterParseJobDescription(rawText, modelName);
     } catch (orErr) {
@@ -86,7 +86,7 @@ export async function parseJobDescription(
 
   const genAI = getGenAI();
   const model = genAI.getGenerativeModel({
-    model: resolveGeminiModel(modelName, DEFAULT_ANALYSIS_MODEL),
+    model: resolveGeminiModel(useOpenRouter ? undefined : modelName),
     generationConfig: {
       responseMimeType: 'application/json',
       temperature: 0.1,
@@ -127,8 +127,9 @@ export async function analyzeCandidateDocument(params: {
   cachedContent?: CachedContent | null;
   cacheKey?: string;
   ignoreManagersForAnalystRoles?: boolean;
-}): Promise<CandidateAnalysisResponse> {
-  if (isOpenRouterConfigured()) {
+}): Promise<CandidateAnalysisResponse & { modelUsed: string }> {
+  const useOpenRouter = isOpenRouterConfigured();
+  if (useOpenRouter) {
     try {
       return await openRouterAnalyzeCandidateDocument(params);
     } catch (orErr) {
@@ -141,7 +142,8 @@ export async function analyzeCandidateDocument(params: {
   }
 
   const genAI = getGenAI();
-  const modelName = resolveGeminiModel(params.modelOverride, DEFAULT_ANALYSIS_MODEL);
+  const modelName = resolveGeminiModel(useOpenRouter ? undefined : params.modelOverride);
+  const cachedContent = useOpenRouter ? null : params.cachedContent;
   const generationConfig = {
     responseMimeType: 'application/json',
     temperature: 0.1,
@@ -216,10 +218,12 @@ ${jobCriteriaInstructions}
   return retryWithBackoff(async () => {
     return withTimeout(async (signal) => {
       let responseText: string;
+      let modelUsed = modelName;
 
-      if (params.cachedContent) {
+      if (cachedContent) {
         try {
-          responseText = await runCached(params.cachedContent, signal);
+          responseText = await runCached(cachedContent, signal);
+          modelUsed = cachedContent.model?.replace(/^models\//, '') || modelName;
         } catch (cacheErr) {
           console.warn('[ContextCache] Falló llamada con caché, ejecutando fallback estándar:', cacheErr);
           responseText = await runUncached(signal);
@@ -230,7 +234,7 @@ ${jobCriteriaInstructions}
 
       const parsed = parseJsonSafely(responseText);
       const normalized = normalizeCandidateAnalysisResponse(parsed);
-      return CandidateAnalysisResponseSchema.parse(normalized);
+      return { ...CandidateAnalysisResponseSchema.parse(normalized), modelUsed };
     }, CV_ANALYSIS_TIMEOUT_MS, 'análisis de CV (Gemini)');
   });
 }
@@ -253,12 +257,21 @@ export async function compareFinalists(params: {
   }>;
   modelOverride?: string;
 }): Promise<Array<{ candidateId: string; reasonForRank: string }>> {
-  if (isOpenRouterConfigured()) {
-    return openRouterCompareFinalists(params);
+  const useOpenRouter = isOpenRouterConfigured();
+  if (useOpenRouter) {
+    try {
+      return await openRouterCompareFinalists(params);
+    } catch (orErr) {
+      if (!isGeminiConfigured()) throw orErr;
+      console.warn('[AI Fallback] OpenRouter falló al comparar finalistas, usando Gemini directo:', orErr);
+    }
   }
 
   const genAI = getGenAI();
-  const modelName = resolveGeminiModel(params.modelOverride, DEFAULT_FINAL_MODEL);
+  const modelName = resolveGeminiModel(
+    useOpenRouter ? undefined : params.modelOverride,
+    process.env.GEMINI_FINAL_MODEL,
+  );
 
   const model = genAI.getGenerativeModel({
     model: modelName,

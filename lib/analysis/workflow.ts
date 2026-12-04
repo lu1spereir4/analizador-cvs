@@ -14,7 +14,7 @@ import { CandidateAnalysisRecord, DocumentRecord, JobRecord, StructuredJobProfil
 import { getFileBuffer } from '../storage/blob';
 import { prepareDocumentForGemini } from '../documents/normalize';
 import { analyzeCandidateDocument, resolveGeminiModel } from '../ai/gemini';
-import { isOpenRouterConfigured, resolveOpenRouterModel } from '../ai/openrouter';
+import { isOpenRouterConfigured } from '../ai/openrouter';
 import {
   getOrCreateJobContextCache,
   DEFAULT_CACHE_MIN_DOCS,
@@ -95,10 +95,7 @@ export async function executeJobAnalysis(jobId: string): Promise<void> {
     }
 
     const concurrencyLimit = Math.max(1, parseInt(process.env.GEMINI_CONCURRENCY || '3', 10) || 3);
-    const geminiModel = resolveGeminiModel(undefined, process.env.GEMINI_ANALYSIS_MODEL);
-    const modelUsed = isOpenRouterConfigured()
-      ? resolveOpenRouterModel(process.env.OPENROUTER_MODEL)
-      : geminiModel;
+    const geminiModel = resolveGeminiModel();
     const ignoreManagersForAnalystRoles =
       job.scoring_config?.ignoreManagersForAnalystRoles !== false;
 
@@ -168,7 +165,6 @@ export async function executeJobAnalysis(jobId: string): Promise<void> {
         const aiResponse = await analyzeCandidateDocument({
           document: preparedDoc,
           jobProfile: job.structured_profile!,
-          modelOverride: modelUsed,
           cachedContent: sharedCacheResult?.cachedContent || null,
           cacheKey: sharedCacheResult?.key,
           ignoreManagersForAnalystRoles,
@@ -204,7 +200,7 @@ export async function executeJobAnalysis(jobId: string): Promise<void> {
           stability_score: computedScore.stabilityScore,
           stability_level: computedScore.stabilityLevel,
           stability_analysis: computedScore.stabilityAnalysis,
-          model_used: modelUsed,
+          model_used: aiResponse.modelUsed,
           prompt_version: PROMPT_VERSION,
           scoring_version: SCORING_VERSION,
         });

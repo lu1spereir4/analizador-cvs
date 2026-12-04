@@ -57,9 +57,9 @@ describe('Audit Regression Suite — Security, Storage, AI Models, DB & Client I
   });
 
   it('prevents legacy gemini-3.6-flash and bare Gemini IDs from poisoning OpenRouter or Gemini SDK', () => {
-    expect(resolveGeminiModel('gemini-3.6-flash')).toBe('gemini-2.5-flash');
+    expect(resolveGeminiModel('gemini-3.6-flash')).toBe('gemini-3.5-flash-lite');
     expect(resolveGeminiModel('google/gemini-2.5-pro')).toBe('gemini-2.5-pro');
-    expect(resolveGeminiModel(undefined, 'gemini-3.6-flash')).toBe('gemini-2.5-flash');
+    expect(resolveGeminiModel(undefined, 'gemini-3.6-flash')).toBe('gemini-3.5-flash-lite');
 
     expect(resolveOpenRouterModel('gemini-3.6-flash')).toContain('/');
     expect(resolveOpenRouterModel('gemini-3.6-flash')).not.toContain('3.6');

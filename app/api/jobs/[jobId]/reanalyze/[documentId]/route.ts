@@ -13,8 +13,7 @@ import {
 } from '@/lib/db';
 import { getFileBuffer } from '@/lib/storage/blob';
 import { prepareDocumentForGemini } from '@/lib/documents/normalize';
-import { analyzeCandidateDocument, resolveGeminiModel } from '@/lib/ai/gemini';
-import { isOpenRouterConfigured, resolveOpenRouterModel } from '@/lib/ai/openrouter';
+import { analyzeCandidateDocument } from '@/lib/ai/gemini';
 import { computeCandidateScore } from '@/lib/analysis/scoring';
 import { sortAndRankCandidates } from '@/lib/analysis/ranking';
 import { normalizeCandidateFilename } from '@/lib/export/filename';
@@ -51,15 +50,9 @@ export async function POST(req: NextRequest, context: RouteContext) {
     const buffer = await getFileBuffer(doc.blob_path);
     const preparedDoc = await prepareDocumentForGemini(buffer, doc.mime_type, doc.original_filename);
 
-    const geminiModel = resolveGeminiModel(undefined, process.env.GEMINI_ANALYSIS_MODEL);
-    const modelUsed = isOpenRouterConfigured()
-      ? resolveOpenRouterModel(process.env.OPENROUTER_MODEL)
-      : geminiModel;
-
     const aiResponse = await analyzeCandidateDocument({
       document: preparedDoc,
       jobProfile: job.structured_profile,
-      modelOverride: modelUsed,
       ignoreManagersForAnalystRoles: job.scoring_config?.ignoreManagersForAnalystRoles !== false,
     });
 
@@ -99,7 +92,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
       stability_score: computedScore.stabilityScore,
       stability_level: computedScore.stabilityLevel,
       stability_analysis: computedScore.stabilityAnalysis,
-      model_used: modelUsed,
+      model_used: aiResponse.modelUsed,
       prompt_version: PROMPT_VERSION,
       scoring_version: SCORING_VERSION,
     });
