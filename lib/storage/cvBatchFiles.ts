@@ -42,7 +42,8 @@ function safePath(name: string): string {
 }
 
 function isMetadata(name: string): boolean {
-  return name.split('/').some((part) => part.startsWith('.') || part === '__MACOSX');
+  return name.split('/').some((part) => part.startsWith('.') || part === '__MACOSX') ||
+    name.split('/').pop()?.toLowerCase() === 'cv_pendientes.txt';
 }
 
 function safeFilename(name: string): string {

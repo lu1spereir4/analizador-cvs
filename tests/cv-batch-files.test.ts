@@ -24,6 +24,7 @@ describe('Carga conjunta de CV y ZIP de Recruiter', () => {
       'Postulantes/Maria.pdf': '%PDF-1.4 CV sintetico Maria',
       '__MACOSX/._Maria.pdf': 'metadatos',
       'Postulantes/.DS_Store': 'metadatos',
+      'CV_pendientes.txt': 'Listado de personas sin CV, generado al exportar el Top.',
       'instrucciones.html': '<script>contenido externo</script>',
     }));
     const loose = new File(['CV aparte'], 'CV.txt');
