@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRequestAuth } from '@/lib/auth/session';
-import { getJob, createAudioInterview, listAnalysesByJob, listDocumentsByJob } from '@/lib/db';
+import { getJob, getCandidateAnalysis, createAudioInterview, listAnalysesByJob, listDocumentsByJob } from '@/lib/db';
 import { getBlobToken, getUploadedFileSize, getUploadSizeLimit, saveFileBuffer } from '@/lib/storage/blob';
 import { getUploadMimeType } from '@/lib/storage/upload';
 import { findBestCandidateMatchForAudio } from '@/lib/analysis/audioMatching';
@@ -75,6 +75,13 @@ export async function POST(
     }
     if (!blobPath || !fileSize || fileSize > getUploadSizeLimit('audio')) {
       return NextResponse.json({ error: 'Grabación cargada no válida' }, { status: 400 });
+    }
+
+    if (explicitCandidateId) {
+      const candidate = await getCandidateAnalysis(explicitCandidateId);
+      if (!candidate || candidate.job_id !== jobId) {
+        return NextResponse.json({ error: 'El candidato no pertenece a esta vacante.' }, { status: 400 });
+      }
     }
 
     // Attempt initial automatic link by filename if not explicitly provided

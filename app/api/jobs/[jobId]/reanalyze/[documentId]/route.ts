@@ -18,6 +18,7 @@ import { computeCandidateScore } from '@/lib/analysis/scoring';
 import { sortAndRankCandidates } from '@/lib/analysis/ranking';
 import { normalizeCandidateFilename } from '@/lib/export/filename';
 import { PROMPT_VERSION, SCORING_VERSION } from '@/lib/analysis/workflow';
+import { analysisContextKey } from '@/lib/analysis/context';
 
 interface RouteContext {
   params: Promise<{ jobId: string; documentId: string }>;
@@ -88,6 +89,7 @@ export async function POST(req: NextRequest, context: RouteContext) {
       candidate_profile: aiResponse.candidate,
       criterion_evaluation: {
         ...aiResponse.evaluation,
+        analysisContextKey: analysisContextKey(job.structured_profile, job.scoring_config?.ignoreManagersForAnalystRoles !== false),
         documentMeta: {
           extractionConfidence: aiResponse.document.extractionConfidence,
           needsManualReview,

@@ -3,6 +3,7 @@ import { checkRequestAuth } from '@/lib/auth/session';
 import { getJob, listAnalysesByJob, listDocumentsByJob } from '@/lib/db';
 import { generateCandidatesExcel } from '@/lib/export/excel';
 import { removeDiacritics } from '@/lib/export/filename';
+import { loadPreselection } from '@/lib/preselection/server';
 
 interface RouteContext {
   params: Promise<{ jobId: string }>;
@@ -20,9 +21,12 @@ export async function GET(req: NextRequest, context: RouteContext) {
     return NextResponse.json({ error: 'Proceso no encontrado' }, { status: 404 });
   }
 
-  const analyses = await listAnalysesByJob(jobId);
-  const documents = await listDocumentsByJob(jobId);
+  const [analyses, documents, preselection] = await Promise.all([
+    listAnalysesByJob(jobId), listDocumentsByJob(jobId), loadPreselection(job),
+  ]);
   const docMap = new Map(documents.map((d) => [d.id, d]));
+  const applicantsByDocument = new Map(preselection?.data.applicants.flatMap((applicant) =>
+    applicant.documentId ? [[applicant.documentId, applicant] as const] : []) ?? []);
 
   if (analyses.length === 0) {
     return NextResponse.json({ error: 'No hay candidatos analizados para exportar.' }, { status: 400 });
@@ -40,6 +44,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
   let candidateItems = analyses.map((a) => ({
     analysis: a,
     document: docMap.get(a.document_id),
+    applicant: applicantsByDocument.get(a.document_id),
   }));
 
   if (topOnly) {
@@ -53,6 +58,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
       job,
       candidates: candidateItems,
       topCount,
+      budget: preselection?.data.settings.budget ?? null,
     });
 
     const cleanTitle = removeDiacritics(job.title).replace(/[^a-zA-Z0-9]/g, '_');
@@ -65,6 +71,7 @@ export async function GET(req: NextRequest, context: RouteContext) {
         'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         'Content-Disposition': `attachment; filename="${filename}"`,
         'Content-Length': String(excelBuffer.length),
+        'Cache-Control': 'no-store',
       },
     });
   } catch (err: unknown) {

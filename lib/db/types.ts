@@ -175,6 +175,7 @@ export interface CandidateEvaluationResult {
   notEvidenced: string[];
   interviewGuide?: CandidateInterviewGuide | null;
   documentMeta?: Pick<CandidateDocumentMeta, 'extractionConfidence' | 'needsManualReview'>;
+  analysisContextKey?: string;
 }
 
 export interface CandidateDocumentMeta {

@@ -38,9 +38,9 @@ export async function GET(req: NextRequest, context: RouteContext) {
   let status = run?.status || 'draft';
   if (activelyRunning && status !== 'processing') {
     status = 'processing';
-  } else if (!activelyRunning && status === 'processing' && pending === 0 && processing === 0) {
+  } else if (!activelyRunning && status === 'processing' && pending === 0 && processing === 0 && retrying === 0) {
     status = failed > 0 ? 'partial_failure' : 'completed';
-  } else if (!activelyRunning && failed === 0 && pending === 0 && processing === 0 && completed > 0 && status === 'partial_failure') {
+  } else if (!activelyRunning && failed === 0 && pending === 0 && processing === 0 && retrying === 0 && completed > 0 && status === 'partial_failure') {
     status = 'completed';
   }
 

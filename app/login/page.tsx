@@ -165,11 +165,13 @@ export default function LoginPage() {
 
             <form onSubmit={handleLogin} className="mt-6 space-y-5">
               <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                <label htmlFor="access-password" className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
                   Contraseña de Acceso
                 </label>
                 <div className="relative">
                   <input
+                    id="access-password"
+                    autoComplete="current-password"
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}

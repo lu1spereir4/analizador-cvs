@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { checkRequestAuth } from '@/lib/auth/session';
 import {
   getAudioInterview,
+  getCandidateAnalysis,
   deleteAudioInterview,
   updateAudioInterview,
   listAudioInterviewsByJob,
@@ -47,7 +48,10 @@ export async function PATCH(
     return NextResponse.json({ error: 'Entrevista no encontrada' }, { status: 404 });
   }
 
-  const body = await req.json();
+  const body = await req.json().catch(() => null);
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return NextResponse.json({ error: 'Datos de vinculación inválidos.' }, { status: 400 });
+  }
 
   // Mode 'auto' re-runs fuzzy matching
   if (body.mode === 'auto') {
@@ -65,6 +69,9 @@ export async function PATCH(
   }
 
   const rawId = body.candidate_analysis_id;
+  if (rawId !== null && typeof rawId !== 'string') {
+    return NextResponse.json({ error: 'Indica el candidato o retira explícitamente la vinculación.' }, { status: 400 });
+  }
   if (!rawId || rawId === UNLINKED_SENTINEL) {
     const updated = await updateAudioInterview(audioId, {
       candidate_analysis_id: UNLINKED_SENTINEL,
@@ -73,8 +80,12 @@ export async function PATCH(
     return NextResponse.json({ success: true, interview: updated });
   }
 
+  const candidate = await getCandidateAnalysis(rawId);
+  if (!candidate || candidate.job_id !== jobId) {
+    return NextResponse.json({ error: 'El candidato no pertenece a esta vacante.' }, { status: 400 });
+  }
   const updated = await updateAudioInterview(audioId, {
-    candidate_analysis_id: String(rawId),
+    candidate_analysis_id: rawId,
     match_method: 'manual',
   });
   return NextResponse.json({ success: true, interview: updated });

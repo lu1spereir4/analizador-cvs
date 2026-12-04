@@ -22,6 +22,7 @@ import {
 import { computeCandidateScore } from './scoring';
 import { sortAndRankCandidates, enhanceTop20WithComparativeAI } from './ranking';
 import { normalizeCandidateFilename } from '../export/filename';
+import { analysisContextKey } from './context';
 
 export const PROMPT_VERSION = 'cv-analysis-v1';
 export const SCORING_VERSION = 'ranking-v1';
@@ -40,9 +41,11 @@ export function isJobProcessing(jobId: string): boolean {
 
 function doesAnalysisCoverJobCriteria(
   analysis: CandidateAnalysisRecord,
-  jobProfile: StructuredJobProfile
+  jobProfile: StructuredJobProfile,
+  contextKey: string,
 ): boolean {
   if (!analysis.candidate_profile) return false;
+  if (analysis.criterion_evaluation?.analysisContextKey !== contextKey) return false;
   const requiredIds = [
     ...(jobProfile.mustHave || []).map((c) => c.id),
     ...(jobProfile.niceToHave || []).map((c) => c.id),
@@ -77,6 +80,14 @@ export async function executeJobAnalysis(jobId: string, documentIds?: readonly s
       (!scopedIds || scopedIds.has(document.id));
     const allDocuments = await listDocumentsByJob(jobId);
     const nonDuplicateDocs = allDocuments.filter(withinScope);
+    const ignoreManagersForAnalystRoles = job.scoring_config?.ignoreManagersForAnalystRoles !== false;
+    const contextKey = analysisContextKey(job.structured_profile, ignoreManagersForAnalystRoles);
+    const completedDocs = nonDuplicateDocs.filter((doc) => doc.status === 'completed' || doc.status === 'needs_review');
+    const previousAnalyses = completedDocs.length ? await listAnalysesByJob(jobId) : [];
+    const validCompletedIds = new Set(previousAnalyses.filter((analysis) =>
+      analysis.prompt_version === PROMPT_VERSION &&
+      doesAnalysisCoverJobCriteria(analysis, job.structured_profile!, contextKey)
+    ).map((analysis) => analysis.document_id));
 
     // Identify which documents still need processing (including any interrupted 'processing' docs from crashed runs)
     const pendingDocs = nonDuplicateDocs.filter(
@@ -85,7 +96,8 @@ export async function executeJobAnalysis(jobId: string, documentIds?: readonly s
         d.status === 'queued' ||
         d.status === 'failed' ||
         d.status === 'retrying' ||
-        d.status === 'processing'
+        d.status === 'processing' ||
+        ((d.status === 'completed' || d.status === 'needs_review') && !validCompletedIds.has(d.id))
     );
 
     currentRun = await getLatestAnalysisRun(jobId);
@@ -106,8 +118,6 @@ export async function executeJobAnalysis(jobId: string, documentIds?: readonly s
 
     const concurrencyLimit = Math.max(1, parseInt(process.env.GEMINI_CONCURRENCY || '3', 10) || 3);
     const geminiModel = resolveGeminiModel();
-    const ignoreManagersForAnalystRoles =
-      job.scoring_config?.ignoreManagersForAnalystRoles !== false;
 
     // Initialize shared Gemini Context Cache for batch runs to save up to 75% input token costs
     let sharedCacheResult: Awaited<ReturnType<typeof getOrCreateJobContextCache>> = null;
@@ -154,10 +164,13 @@ export async function executeJobAnalysis(jobId: string, documentIds?: readonly s
         const existingAnalysis = await findAnalysis(doc.id, jobId, PROMPT_VERSION);
         if (
           existingAnalysis &&
-          doesAnalysisCoverJobCriteria(existingAnalysis, job.structured_profile!)
+          doesAnalysisCoverJobCriteria(existingAnalysis, job.structured_profile!, contextKey)
         ) {
           console.log(`[Workflow] Idempotent hit: valid analysis already exists for document ${doc.id}`);
-          await updateDocument(doc.id, { status: 'completed', error: null });
+          await updateDocument(doc.id, {
+            status: existingAnalysis.criterion_evaluation.documentMeta?.needsManualReview ? 'needs_review' : 'completed',
+            error: null,
+          });
           processedCount++;
           await updateAnalysisRun(currentRun!.id, {
             processed_documents: processedCount,
@@ -206,6 +219,7 @@ export async function executeJobAnalysis(jobId: string, documentIds?: readonly s
           candidate_profile: aiResponse.candidate,
           criterion_evaluation: {
             ...aiResponse.evaluation,
+            analysisContextKey: contextKey,
             documentMeta: {
               extractionConfidence: aiResponse.document.extractionConfidence,
               needsManualReview,
@@ -267,7 +281,11 @@ export async function executeJobAnalysis(jobId: string, documentIds?: readonly s
       () => worker()
     );
 
-    await Promise.all(workers);
+    // A persistence failure can reject one worker while others are still calling
+    // the AI. Keep the execution lock until every started worker has settled.
+    const workerResults = await Promise.allSettled(workers);
+    const rejectedWorker = workerResults.find((result) => result.status === 'rejected');
+    if (rejectedWorker?.status === 'rejected') throw rejectedWorker.reason;
 
     // 9. After processing, calculate and finalize rankings
     console.log(`[Workflow] Document processing phase finished for job ${jobId}. Calculating rankings...`);

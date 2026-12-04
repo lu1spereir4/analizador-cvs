@@ -57,6 +57,7 @@ export default function JobDetailPage({ params }: PageProps) {
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [showComparisonModal, setShowComparisonModal] = useState(false);
   const [error, setError] = useState('');
+  const [rankingError, setRankingError] = useState('');
   const [showProfileDetails, setShowProfileDetails] = useState(false);
   const [statusRefreshKey, setStatusRefreshKey] = useState(0);
 
@@ -91,19 +92,24 @@ export default function JobDetailPage({ params }: PageProps) {
   const fetchRankingData = async (): Promise<any[]> => {
     try {
       const res = await fetch(`/api/jobs/${jobId}/ranking`);
-      if (res.ok) {
-        const data = await res.json();
-        const freshCandidates = data.candidates || [];
-        setCandidates(freshCandidates);
-        setTop12(data.topCandidates || data.top12 || []);
-        setAvailableAudioInterviews(data.availableAudioInterviews || []);
-        if (data.topCount) {
-          setTopCount(data.topCount);
-        }
-        return freshCandidates;
+      if (res.status === 401) {
+        window.location.href = '/login';
+        return [];
       }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'No se pudo actualizar el ranking.');
+      setRankingError('');
+      const freshCandidates = data.candidates || [];
+      setCandidates(freshCandidates);
+      setTop12(data.topCandidates || data.top12 || []);
+      setAvailableAudioInterviews(data.availableAudioInterviews || []);
+      if (data.topCount) {
+        setTopCount(data.topCount);
+      }
+      return freshCandidates;
     } catch (err) {
       console.error('Error fetching ranking:', err);
+      setRankingError(err instanceof Error ? err.message : 'No se pudo actualizar el ranking.');
     } finally {
       setLoading(false);
     }
@@ -416,6 +422,16 @@ export default function JobDetailPage({ params }: PageProps) {
       {error && (
         <div className="p-4 bg-rose-50 text-rose-700 border border-rose-200 rounded-2xl text-xs font-medium">
           {error}
+        </div>
+      )}
+
+      {rankingError && (
+        <div role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          <p>{rankingError} Los resultados visibles pueden estar desactualizados.</p>
+          <button type="button" onClick={() => void fetchRankingData()}
+            className="mt-3 rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-bold hover:bg-rose-100">
+            Reintentar ranking
+          </button>
         </div>
       )}
 

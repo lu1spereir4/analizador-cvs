@@ -1,15 +1,20 @@
 import ExcelJS from 'exceljs';
 import { CandidateAnalysisRecord, DocumentRecord, JobRecord } from '../db/types';
+import { classifyOrientation, compareSalary, effectiveApplicantSalary } from '../preselection/evaluation';
+import { normalizeLinkedInProfileUrl } from '../preselection/import';
+import { ORIENTATION_LABELS, SALARY_COMPATIBILITY_LABELS, type Applicant, type SalaryBand } from '../preselection/types';
 
 interface CandidateExportItem {
   analysis: CandidateAnalysisRecord;
   document?: DocumentRecord;
+  applicant?: Applicant;
 }
 
 interface GenerateExcelParams {
   job: JobRecord;
   candidates: CandidateExportItem[];
   topCount?: number;
+  budget?: SalaryBand | null;
 }
 
 /**
@@ -85,7 +90,7 @@ function determineStability(analysis: CandidateAnalysisRecord): string {
 
   const experiences = analysis.candidate_profile.experience || [];
   if (experiences.length === 0) {
-    return 'Trayectoria informada con continuidad profesional en su currículum.';
+    return 'Información insuficiente para evaluar permanencia laboral.';
   }
 
   // Count documented roles
@@ -103,22 +108,23 @@ function determineStability(analysis: CandidateAnalysisRecord): string {
     return `Dinámica / Saltos: evolución profesional con rotaciones periódicas (~${avgYearsPerRole.toFixed(1)} años por puesto).`;
   }
 
-  return 'Estable: trayectoria con coherencia dentro de su rubro profesional.';
+  return 'Información insuficiente para evaluar permanencia laboral.';
 }
 
 /**
  * Evaluates salary expectation without hallucination
  */
-function determineSalaryAssessment(analysis: CandidateAnalysisRecord): string {
-  const profile = analysis.candidate_profile as any;
-  const salary = profile.salaryExpectation;
-  const expYears = Math.round(analysis.relevant_experience);
-
-  if (salary && salary !== 'N/A' && salary !== 'null') {
-    return `Pretensión informada en CV: ${salary}. Acorde a trayectoria de ${expYears} años de experiencia relevante en el área.`;
-  }
-
-  return `No informada en el CV. Sugerida según banda de mercado correspondiente a un perfil con ${expYears} años de experiencia.`;
+function exportedSalary(applicant?: Applicant, budget?: SalaryBand | null): { amount: number | string; assessment: string } {
+  if (!applicant) return { amount: 'No informada', assessment: 'Renta pendiente de confirmar con el postulante.' };
+  const salary = effectiveApplicantSalary(applicant);
+  const context = [salary.currency, salary.basis === 'net' ? 'líquida' : salary.basis === 'gross' ? 'bruta' : null,
+    salary.period === 'monthly' ? 'mensual' : salary.period === 'annual' ? 'anual' : null].filter(Boolean).join(' ');
+  const source = applicant.salaryOverride ? 'Confirmada en la preselección' : 'Informada en LinkedIn Recruiter';
+  const amount = salary.minimum === null || salary.maximum === null
+    ? salary.raw || 'No informada'
+    : salary.minimum === salary.maximum ? salary.maximum
+    : `${salary.minimum.toLocaleString('es-CL')} - ${salary.maximum.toLocaleString('es-CL')}`;
+  return { amount, assessment: `${source}. ${context}. ${SALARY_COMPATIBILITY_LABELS[compareSalary(salary, budget ?? null)]}.` };
 }
 
 /**
@@ -136,7 +142,7 @@ function determineWhyAccepted(analysis: CandidateAnalysisRecord): string {
     return 'No aceptado: Perfil con rol de jefatura/gerencia/supervisión directiva, incompatible con las funciones operativas de un rol analítico ejecutor.';
   }
 
-  const baseReason = analysis.reason_for_rank || 'Candidato con alta alineación frente a los requisitos del cargo.';
+  const baseReason = analysis.reason_for_rank || 'Revisión pendiente de las evidencias y requisitos del cargo.';
 
   const verifiedMustHaves = (evalResult?.criteria || [])
     .filter((c) => c.status === 'VERIFIED_MATCH' && c.evidence && c.evidence.length > 0)
@@ -167,11 +173,11 @@ function determineComments(analysis: CandidateAnalysisRecord, isTop: boolean): s
     return `Descartado. ${profile.currentRole || 'Postulante'} con trayectoria de jefatura/gestión directiva no aplicable a rol analítico ejecutor.`;
   }
 
-  const statusPrefix = isTop ? 'Aceptado.' : 'Evaluado.';
+  const statusPrefix = isTop ? 'En el Top del ranking.' : 'Evaluado.';
   const strengths = (evalResult?.strengths || []).slice(0, 3).join(', ');
   const expYears = Math.round(analysis.relevant_experience);
 
-  return `${statusPrefix} ${profile.currentRole || 'Profesional'} con ${expYears} años de experiencia relevante y cobertura de requisitos obligatorios del ${analysis.must_have_coverage}%. Fortalezas verificadas: ${strengths || 'Alineado con el perfil'}.`;
+  return `${statusPrefix} ${profile.currentRole || 'Profesional'} con ${expYears} años de experiencia relevante y cobertura de requisitos obligatorios del ${analysis.must_have_coverage}%. Fortalezas verificadas: ${strengths || 'Sin fortalezas registradas'}.`;
 }
 
 /**
@@ -179,7 +185,7 @@ function determineComments(analysis: CandidateAnalysisRecord, isTop: boolean): s
  * Vendedor_Madera_5_Candidatos_Aceptados_Analisis.xlsx
  */
 export async function generateCandidatesExcel(params: GenerateExcelParams): Promise<Buffer> {
-  const { job, candidates, topCount = 10 } = params;
+  const { candidates, topCount = 10, budget } = params;
 
   const workbook = new ExcelJS.Workbook();
   workbook.creator = 'Analizador de CVs & Ranking IA';
@@ -237,7 +243,7 @@ export async function generateCandidatesExcel(params: GenerateExcelParams): Prom
   // Populate Data Rows
   candidates.forEach((item) => {
     const analysis = item.analysis;
-    const document = item.document;
+    const applicant = item.applicant;
     const profile = analysis.candidate_profile as any;
     const { first, last } = resolveNames(profile.fullName, profile.firstName, profile.lastName);
 
@@ -255,14 +261,12 @@ export async function generateCandidatesExcel(params: GenerateExcelParams): Prom
     const institucion = primaryEdu?.institution || 'N/A';
 
     // Profile URL
-    const urlPerfil = profile.linkedinUrl || (document ? document.original_filename : 'N/A');
+    const urlPerfil = normalizeLinkedInProfileUrl(applicant?.linkedinUrl ||
+      (typeof profile.linkedinUrl === 'string' ? profile.linkedinUrl : null));
+    const salary = exportedSalary(applicant, budget);
 
     // Date
-    const fechaSolicitud = document?.created_at
-      ? document.created_at.split('T')[0]
-      : analysis.created_at
-      ? analysis.created_at.split('T')[0]
-      : new Date().toISOString().split('T')[0];
+    const fechaSolicitud = applicant?.appliedAt || 'No informada';
 
     // Headline / Titular
     const titular = profile.headline || profile.currentRole || cargoActual || `${profile.fullName} - Profesional`;
@@ -277,20 +281,20 @@ export async function generateCandidatesExcel(params: GenerateExcelParams): Prom
       apellidos: last,
       email: profile.email || 'N/A',
       telefono: profile.phone || 'N/A',
-      ubicacion: profile.location || 'Chile',
+      ubicacion: profile.location || 'No informada',
       titular: titular,
       cargoActual: cargoActual,
       empresaActual: empresaActual,
       fechaInicio: fechaInicio,
       titulacion: titulacion,
       institucion: institucion,
-      urlPerfil: urlPerfil,
+      urlPerfil: urlPerfil ? { text: 'Abrir LinkedIn', hyperlink: urlPerfil } : 'No informado',
       fechaSolicitud: fechaSolicitud,
       comentarios: determineComments(analysis, isTop),
-      renta: profile.salaryExpectation || 'N/A',
+      renta: salary.amount,
       aniosExperiencia: aniosExp,
-      tipoExperiencia: determineExperienceType(analysis),
-      evaluacionRenta: determineSalaryAssessment(analysis),
+      tipoExperiencia: applicant ? ORIENTATION_LABELS[classifyOrientation(applicant).orientation] : determineExperienceType(analysis),
+      evaluacionRenta: salary.assessment,
       estabilidad: determineStability(analysis),
       porQueAceptado: determineWhyAccepted(analysis),
     });

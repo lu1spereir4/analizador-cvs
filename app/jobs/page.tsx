@@ -40,16 +40,19 @@ export default function JobsPage() {
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
 
   const fetchJobs = async () => {
+    setLoading(true);
+    setError('');
     try {
       const res = await fetch('/api/jobs');
       if (res.status === 401) {
         window.location.href = '/login';
         return;
       }
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'Error al cargar la lista de procesos');
       setJobs(data.jobs || []);
-    } catch {
-      setError('Error al cargar la lista de procesos');
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : 'Error al cargar la lista de procesos');
     } finally {
       setLoading(false);
     }
@@ -65,9 +68,12 @@ export default function JobsPage() {
       const res = await fetch(`/api/jobs/${id}`, { method: 'DELETE' });
       if (res.ok) {
         setJobs((prev) => prev.filter((j) => j.id !== id));
+      } else {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Error al eliminar proceso');
       }
-    } catch {
-      alert('Error al eliminar proceso');
+    } catch (problem) {
+      alert(problem instanceof Error ? problem.message : 'Error al eliminar proceso');
     }
   };
 
@@ -332,8 +338,11 @@ export default function JobsPage() {
           ))}
         </div>
       ) : error ? (
-        <div className="p-4 bg-rose-50 text-rose-700 border border-rose-200 rounded-2xl text-sm font-medium">
-          {error}
+        <div role="alert" className="p-4 bg-rose-50 text-rose-700 border border-rose-200 rounded-2xl text-sm font-medium">
+          <p>{error}</p>
+          <button type="button" onClick={fetchJobs} className="mt-3 rounded-lg border border-rose-200 bg-white px-3 py-2 text-xs font-bold hover:bg-rose-100">
+            Reintentar carga
+          </button>
         </div>
       ) : jobs.length === 0 ? (
         <div className="bg-white border border-slate-200/90 rounded-3xl p-12 text-center max-w-xl mx-auto shadow-soft">

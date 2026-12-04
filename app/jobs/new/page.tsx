@@ -313,10 +313,11 @@ export default function NewJobPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+            <label htmlFor="job-title" className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
               Título Oficial de la Vacante
             </label>
             <input
+              id="job-title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -328,7 +329,7 @@ export default function NewJobPage() {
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+              <label htmlFor="job-description" className="block text-xs font-bold uppercase tracking-wider text-slate-700">
                 Descripción del Cargo, Responsabilidades y Requisitos
               </label>
               <span className="text-[11px] text-slate-400 tabular-nums">
@@ -336,6 +337,7 @@ export default function NewJobPage() {
               </span>
             </div>
             <textarea
+              id="job-description"
               rows={7}
               value={rawDescription}
               onChange={(e) => setRawDescription(e.target.value)}
@@ -531,6 +533,7 @@ export default function NewJobPage() {
                 <div className="flex items-center gap-2">
                   <input
                     type="number"
+                    aria-label="Experiencia mínima exigida en años"
                     min={0}
                     max={30}
                     value={profile.experienceRequirements.minYears}
